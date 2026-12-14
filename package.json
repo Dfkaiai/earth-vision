@@ -1,0 +1,14 @@
+{
+  "name": "earth-vision",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "check": "node scripts/check.cjs",
+    "test": "node scripts/check.cjs",
+    "pack:textures": "node scripts/pack-textures.cjs"
+  }
+}

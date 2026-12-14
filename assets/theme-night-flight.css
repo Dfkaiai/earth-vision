@@ -1,0 +1,73 @@
+html[data-theme="night-flight"] { color-scheme: dark; }
+
+html[data-theme="night-flight"] body { background: #030509; }
+html[data-theme="night-flight"] .scene { background: #030509; }
+html[data-theme="night-flight"] .scene::before { opacity: .27; }
+html[data-theme="night-flight"] .scene::after { background: linear-gradient(90deg, rgba(0, 2, 6, .64), transparent 17%, transparent 84%, rgba(0, 2, 6, .2)); }
+
+html[data-theme="night-flight"] .toolbar {
+  top: 0;
+  left: 0;
+  width: 100%;
+  min-height: 64px;
+  padding: 9px 26px;
+  border-width: 0 0 1px;
+  border-radius: 0;
+  background: rgba(4, 8, 14, .9);
+  box-shadow: 0 7px 28px rgba(0, 0, 0, .24);
+  transform: none;
+}
+html[data-theme="night-flight"] .brand { min-width: 190px; padding: 0 18px 0 0; border-right: 1px solid rgba(150, 194, 242, .2); }
+html[data-theme="night-flight"] .brand-name { font-family: Georgia, "Songti SC", serif; font-size: 20px; font-weight: 500; }
+html[data-theme="night-flight"] .brand-sub { color: #7d9abb; font-size: 8px; letter-spacing: .14em; }
+html[data-theme="night-flight"] .mark-orbit { border-color: #6d9eff; box-shadow: 0 0 18px rgba(75, 126, 255, .45); }
+html[data-theme="night-flight"] .mark-orbit::after { border-color: #ff9f40; }
+html[data-theme="night-flight"] .search-shell { max-width: 350px; margin-left: auto; }
+html[data-theme="night-flight"] .search { min-height: 38px; border-radius: 5px; background: #070e19; }
+html[data-theme="night-flight"] .tool { width: 38px; height: 38px; border-radius: 5px; background: #080f1b; }
+
+html[data-theme="night-flight"] .country-panel {
+  top: 86px;
+  right: auto;
+  bottom: 24px;
+  left: 26px;
+  width: min(330px, calc(100vw - 52px));
+  max-height: calc(100dvh - 110px);
+  padding: 22px 22px 18px;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid rgba(151, 193, 255, .36);
+  background: linear-gradient(90deg, rgba(5, 10, 18, .96), rgba(5, 10, 18, .68));
+  box-shadow: none;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transform: translateX(-16px);
+  transform-origin: left center;
+}
+html[data-theme="night-flight"] .country-panel.is-open { transform: translateX(0); }
+html[data-theme="night-flight"] .panel-kicker { color: #ffa44d; letter-spacing: .16em; }
+html[data-theme="night-flight"] .panel-title { font-family: Georgia, "Songti SC", serif; font-size: 34px; }
+html[data-theme="night-flight"] .panel-title-en { letter-spacing: .12em; text-transform: uppercase; }
+html[data-theme="night-flight"] .panel-copy { border-top: 1px solid rgba(164, 196, 232, .24); border-bottom: 1px solid rgba(164, 196, 232, .24); padding: 13px 0; }
+html[data-theme="night-flight"] .facts { grid-template-columns: 1fr; gap: 0; }
+html[data-theme="night-flight"] .fact { min-height: 0; display: grid; grid-template-columns: 92px 1fr; gap: 8px; padding: 8px 0; border-width: 0 0 1px; border-radius: 0; background: transparent; }
+html[data-theme="night-flight"] .fact dt { margin: 0; }
+html[data-theme="night-flight"] .fact dd { margin: 0; }
+html[data-theme="night-flight"] .close { border-radius: 3px; background: rgba(128, 165, 220, .12); }
+
+html[data-theme="night-flight"] .hover-card { border-color: rgba(113, 162, 255, .4); border-radius: 3px; background: rgba(5, 10, 18, .96); box-shadow: 0 12px 32px rgba(0,0,0,.4), inset 2px 0 #ff9f40; }
+html[data-theme="night-flight"] .map-footer { left: 26px; bottom: 20px; }
+html[data-theme="night-flight"] .map-source { color: #768cab; }
+html[data-theme="night-flight"] .help { right: 26px; bottom: 20px; }
+html[data-theme="night-flight"] .help::before { background: #ff9f40; box-shadow: 0 0 10px rgba(255, 159, 64, .8); }
+html[data-theme="night-flight"] .status { top: 78px; border-radius: 3px; background: #07111f; }
+
+@media (max-width: 760px) {
+  html[data-theme="night-flight"] .toolbar { left: 0; width: 100%; min-height: 56px; padding: 8px 11px; }
+  html[data-theme="night-flight"] .brand { min-width: 0; padding: 0 8px 0 0; border: 0; }
+  html[data-theme="night-flight"] .brand-copy { display: none; }
+  html[data-theme="night-flight"] .search-shell { flex: 1; margin-left: 0; }
+  html[data-theme="night-flight"] .country-panel { top: auto; right: 0; bottom: 0; left: 0; width: 100%; border-radius: 14px 14px 0 0; transform: translateY(18px); }
+  html[data-theme="night-flight"] .country-panel.is-open { transform: translateY(0); }
+  html[data-theme="night-flight"] .map-footer { left: 12px; }
+}
