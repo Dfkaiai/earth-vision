@@ -13,3 +13,4 @@ app.json
 .qa/
 task-memory/
 outputs/
+.claude/

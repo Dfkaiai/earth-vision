@@ -1,93 +1,147 @@
 <!doctype html>
-<html lang="zh-CN" data-theme="atlas">
+<html lang="zh-CN" data-theme="atlas" data-view="globe">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>地球视野</title>
-<script>(()=>{const requested=new URLSearchParams(location.search).get('theme');let saved='atlas';try{saved=localStorage.getItem('earthvision-theme')||saved;}catch{}const theme=requested==='night-flight'||requested==='atlas'?requested:(saved==='night-flight'?'night-flight':'atlas');try{localStorage.setItem('earthvision-theme',theme);}catch{}document.documentElement.dataset.theme=theme;})();</script>
-<link rel="stylesheet" href="assets/observatory.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>地球视野 · Earth Vision</title>
+<script>(()=>{const q=new URLSearchParams(location.search);let s={};try{s=JSON.parse(localStorage.getItem('earthvision-studio')||'{}');}catch{}let legacy=null;try{legacy=localStorage.getItem('earthvision-theme');}catch{}const t=q.get('theme')||s.theme||legacy;const v=q.get('view')||s.view;const d=document.documentElement;d.dataset.theme=t==='night-flight'?'night-flight':'atlas';d.dataset.view=v==='flat'?'flat':'globe';})();</script>
+<link rel="stylesheet" href="assets/studio.css">
 <link rel="icon" href="assets/icons/world.svg">
 </head>
 <body>
-<a class="skip-link" href="#globe">跳到地球</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></symbol>
+<symbol id="i-north" viewBox="0 0 24 24"><path d="M12 3 7 20l5-4 5 4z"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 4 8 4.5-8 4.5-8-4.5z"/><path d="m4 12.5 8 4.5 8-4.5M4 16.5 12 21l8-4.5"/></symbol>
+<symbol id="i-ruler" viewBox="0 0 24 24"><path d="M4 17 17 4l3 3L7 20z"/><path d="m8 13 1.5 1.5M11 10l1.5 1.5M14 7l1.5 1.5"/></symbol>
+<symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4-6 4z"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+<symbol id="i-chev-up" viewBox="0 0 24 24"><path d="m7 14 5-5 5 5"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M5 9h14M5 15h14M12 4c-3 3-3 13 0 16M12 4c3 3 3 13 0 16"/></symbol>
+<symbol id="i-map" viewBox="0 0 24 24"><path d="M3.5 12c0-4 3.8-7 8.5-7s8.5 3 8.5 7-3.8 7-8.5 7-8.5-3-8.5-7z"/><path d="M3.5 12h17M12 5v14"/></symbol>
+</defs>
+</svg>
+
 <main id="app">
-<section class="map-stage" aria-label="三维互动地球">
-<canvas id="globe" tabindex="0" role="application" aria-label="三维地球。拖动旋转，双指缩放；键盘方向键旋转，加减键缩放。" aria-describedby="mapInstructions"></canvas>
+<section class="stage" aria-label="互动地图">
+<canvas id="globe" tabindex="0" role="application" aria-label="互动地图。拖动平移，滚轮或双指缩放，方向键平移，加减键缩放。" aria-describedby="hint"></canvas>
 <canvas id="labels" aria-hidden="true"></canvas>
-<div class="loading" id="loading" role="status"><span>正在展开世界</span><small>正在加载本地地球影像</small></div>
+<canvas id="fade" aria-hidden="true"></canvas>
+<div class="loading" id="loading" role="status"><span>正在载入本地地球影像</span><small>Loading local imagery</small></div>
 </section>
 
-<header class="identity">
-<img class="brand-icon icon" src="assets/icons/world.svg" alt="">
-<div><div class="wordmark"><span class="atlas-only">Atlas<br>Observatory</span><span class="night-only">Night Flight</span></div><p>地球视野<span class="brand-sub">A MORE CONNECTED WORLD</span></p></div>
+<!-- Masthead: brand · spotlight trigger · view picker -->
+<header class="masthead" data-occlude>
+<div class="mark"><span class="mark-glyph" aria-hidden="true"><i></i></span><span class="mark-words"><b>地球视野</b><i>EARTH VISION</i></span></div>
+<button type="button" class="seek" id="searchTrigger" aria-haspopup="dialog" aria-controls="spotlight"><svg class="ico"><use href="#i-search"/></svg><span>搜索国家、地区、首都</span><kbd>/</kbd></button>
+<button type="button" class="combo" id="viewPicker" aria-haspopup="true" aria-expanded="false" aria-controls="popover" title="视图：主题 × 投影（T / G）">
+<span class="combo-thumb" aria-hidden="true"><i></i></span>
+<span class="combo-text"><b id="comboTheme">观测站</b><small id="comboView">三维地球</small></span>
+<svg class="ico"><use href="#i-chev"/></svg>
+</button>
 </header>
 
-<div class="search-shell">
-<label class="sr-only" for="countrySearch">搜索国家、地区或首都</label>
-<img class="icon" src="assets/icons/search.svg" alt="">
-<input id="countrySearch" type="search" autocomplete="off" placeholder="搜索国家、地区、首都…" aria-autocomplete="list" aria-controls="searchResults" aria-expanded="false">
-<kbd>/</kbd>
-<ul id="searchResults" class="search-results" role="listbox" hidden></ul>
+<!-- Live map readout, top-left of the stage -->
+<div class="readout probe" data-occlude aria-live="off">
+<span class="probe-src" id="probeSrc">视野中心</span>
+<span class="mono probe-coord" id="coordinates"></span>
+<span class="probe-cell"><small>当地太阳时</small><b class="mono" id="probeTime">--:--</b></span>
+<span class="probe-cell"><small>太阳高度</small><b class="mono" id="probeElev">--</b></span>
+<span class="probe-cell"><small>昼长</small><b class="mono" id="probeDay">--</b></span>
+<span class="probe-cell sun-cell"><small>日出 · 日落</small><b class="mono" id="probeRiseSet">--</b></span>
+<span class="scale"><i id="scaleBar"></i><b class="mono" id="scaleText"></b></span>
+<small id="viewScale" hidden></small>
 </div>
 
-<aside class="rail" aria-label="地图工具">
-<nav>
-<button class="nav-item active" id="exploreButton" data-tab="explore"><img class="icon" src="assets/icons/world.svg" alt=""><span>探索<small>Explore</small></span></button>
-<button class="nav-item" id="viewModeButton" type="button" aria-pressed="false"><img class="icon" src="assets/icons/layers-2.svg" alt=""><span id="viewModeLabel">平面<small>Flat map</small></span></button>
-<button class="nav-item" id="layersButton" data-tab="layers" aria-expanded="false" aria-controls="settingsSheet"><img class="icon" src="assets/icons/layers-2.svg" alt=""><span>图层<small>Layers</small></span></button>
-<button class="nav-item" id="labelsButton" data-tab="labels" aria-expanded="false" aria-controls="settingsSheet"><img class="icon" src="assets/icons/typography.svg" alt=""><span>标注<small>Labels</small></span></button>
-<button class="nav-item" id="measureButton" data-tab="measure" aria-pressed="false"><img class="icon" src="assets/icons/ruler.svg" alt=""><span>测距<small>Measure</small></span></button>
-<button class="nav-item" id="placesButton" data-tab="places" aria-expanded="false" aria-controls="settingsSheet"><img class="icon" src="assets/icons/book.svg" alt=""><span>图集<small>Places</small></span></button>
-<button class="nav-item theme-rail-toggle" id="themeRailToggle" type="button"><img class="icon" src="assets/icons/compass.svg" alt=""><span id="themeRailText">夜航</span></button>
+<!-- World clock: civil time zones, follows the daylight preview -->
+<nav class="worldclock" id="worldClock" data-occlude aria-label="世界时钟（时区时间）"></nav>
+
+<!-- Zoom rail -->
+<nav class="zoomrail" id="dock" data-occlude aria-label="缩放与方向">
+<button type="button" class="zr-btn" id="zoomIn" aria-label="放大"><svg class="ico"><use href="#i-plus"/></svg></button>
+<div class="zr-track">
+<input type="range" id="zoomSlider" min="0" max="1000" value="0" aria-label="缩放级别" orient="vertical">
+<ol class="zr-ticks" aria-hidden="true"><li>区域</li><li>国家</li><li>大洲</li><li>全球</li></ol>
+</div>
+<button type="button" class="zr-btn" id="zoomOut" aria-label="缩小"><svg class="ico"><use href="#i-minus"/></svg></button>
+<button type="button" class="zr-btn" id="northButton" aria-label="北向朝上" title="北向朝上"><svg class="ico" id="northIcon"><use href="#i-north"/></svg></button>
 </nav>
-<div class="zoom-controls"><button id="zoomIn" title="放大" aria-label="放大"><img class="icon" src="assets/icons/plus.svg" alt=""></button><button id="zoomOut" title="缩小" aria-label="缩小"><img class="icon" src="assets/icons/minus.svg" alt=""></button><button id="resetView" title="完整地球" aria-label="完整地球"><img class="icon" src="assets/icons/focus-2.svg" alt=""></button></div>
-<div class="rail-bottom">
-<button id="aboutButton" class="nav-item"><img class="icon" src="assets/icons/info-circle.svg" alt=""><span>关于<small>About</small></span></button>
-<button id="editionLink" class="edition-link" type="button">切换夜航版</button>
-<p>地理，连接这个时代。<br><small>Geography for a more<br>curious tomorrow.</small></p>
+
+<!-- Dossier ribbon: daylight band on top, place on the left, facts in columns, tools on the right -->
+<section id="inspector" class="ribbon" data-occlude aria-label="地点资料" aria-live="polite">
+<div class="dayband" id="solarButton">
+<span class="dayband-read"><b id="solarPhase">日照校准中</b><small id="solarDetails">当地太阳时</small></span>
+<div class="dayband-track">
+<div class="dayband-grad" aria-hidden="true"></div>
+<input type="range" id="solarRange" min="0" max="24" step="0.25" value="12" aria-label="拖动预览视野中心当地太阳时">
+<i class="rs-mark" id="riseMark" aria-hidden="true"><b></b></i><i class="rs-mark set" id="setMark" aria-hidden="true"><b></b></i>
+<i id="solarMarker" aria-hidden="true"></i>
+<ol class="dayband-ticks" aria-hidden="true"><li>0时</li><li>12时</li><li>24时</li></ol>
 </div>
-</aside>
-
-<section class="editorial atlas-only">
-<h1>在地球上<br>看见更大的世界</h1>
-<p class="english">A broader world<br>on a shared Earth.</p>
-<div class="editorial-rule"></div>
-<p class="intro">山川与海洋<br>国家与人文<br>现在与未来</p>
-<p class="english small">Land and oceans.<br>Nations and people.<br>Today and tomorrow.</p>
-</section>
-
-<div class="navigation-readout">
-<button id="northButton" class="compass" title="北向朝上" aria-label="北向朝上"><span>N</span><img class="icon" src="assets/icons/compass.svg" alt=""><small>W &nbsp; &nbsp; &nbsp; E</small></button>
-<div><span id="coordinates">32.0° N &nbsp; 103.0° E</span><small id="viewScale">全球视野 / Global view</small></div>
-<div class="solar-readout"><strong id="solarPhase">日照校准中</strong><small id="solarDetails">自动 · 当地太阳时</small></div>
-<button id="themeToggle" class="theme-toggle" type="button">切换夜航版</button>
+<button type="button" id="solarNow" hidden>回到现在</button>
 </div>
-
-<section id="countryPanel" class="country-panel" aria-label="国家资料">
-<button class="close" id="closePanel" aria-label="关闭国家资料"><img class="icon" src="assets/icons/x.svg" alt=""></button>
-<header class="country-heading"><span id="panelFlag" class="country-flag">🇨🇳</span><div><h2 id="panelName">中国</h2><p id="panelEnglish">China</p></div></header>
-<p class="entity-kind" id="entityKind">国家资料 / Country profile</p>
-<dl class="country-facts">
-<div><dt id="capitalLabel">首都 <small>Capital</small></dt><dd id="capitalValue"></dd></div>
+<div class="ribbon-body">
+<div class="place">
+<div class="place-top"><span class="chip" id="inspState">已选定 <small>Pinned</small></span>
+<button type="button" class="icon-btn" id="sheetToggle" aria-label="展开或收起资料" aria-expanded="true"><svg class="ico"><use href="#i-chev"/></svg></button>
+<button type="button" class="icon-btn" id="closePanel" aria-label="取消选择"><svg class="ico"><use href="#i-x"/></svg></button></div>
+<div class="insp-title"><span class="flag" id="panelFlag" aria-hidden="true"></span><div><h2 id="panelName"></h2><p id="panelEnglish"></p></div></div>
+<p class="kind" id="entityKind"></p>
+</div>
+<dl class="facts">
+<div><dt id="capitalLabel"></dt><dd id="capitalValue"></dd></div>
+<div id="sovereignRow" hidden><dt>所属 <small>Part of</small></dt><dd id="sovereignValue"></dd></div>
 <div><dt>位置 <small>Location</small></dt><dd id="locationValue"></dd></div>
-<div><dt>坐标 <small>Coordinates</small></dt><dd id="capitalCoordinates"></dd></div>
+<div><dt>坐标 <small>Coordinates</small></dt><dd id="capitalCoordinates" class="mono"></dd></div>
 </dl>
-<div class="country-description"><h3>认识这片土地 <small>Discover</small></h3><p id="panelCopy"></p></div>
-<p class="panel-note" id="panelNote"></p>
-<button id="focusCountry" class="text-button">靠近查看 <span>↗</span></button>
+<div class="story"><p class="live" id="capLive"></p><p class="copy" id="panelCopy"></p><p class="note" id="panelNote" hidden></p>
+<div class="insp-cta"><button type="button" class="btn primary" id="focusCountry"><svg class="ico"><use href="#i-target"/></svg>靠近查看</button><button type="button" class="btn" id="measureFrom"><svg class="ico"><use href="#i-ruler"/></svg>从这里测距</button></div></div>
+<div class="insp-empty" id="inspEmpty" hidden><p>把指针移到陆地上，这里会同步显示资料；点击可固定。</p><small>Point at land to read · click to pin</small></div>
+<nav class="tools" aria-label="地图工具">
+<button type="button" class="tool" id="layersButton" aria-expanded="false" aria-controls="popover"><svg class="ico"><use href="#i-layers"/></svg><span>图层<small>L</small></span></button>
+<button type="button" class="tool" id="measureButton" aria-pressed="false"><svg class="ico"><use href="#i-ruler"/></svg><span>测距<small>M</small></span></button>
+<button type="button" class="tool" id="placesButton" aria-expanded="false" aria-controls="popover"><svg class="ico"><use href="#i-bookmark"/></svg><span>图集</span></button>
+<button type="button" class="tool" id="resetView"><svg class="ico"><use href="#i-home"/></svg><span>回中国</span></button>
+<button type="button" class="tool" id="aboutButton" aria-expanded="false" aria-controls="popover"><svg class="ico"><use href="#i-info"/></svg><span>来源</span></button>
+<button type="button" class="tool mobile-only" id="themeMobile"><svg class="ico"><use href="#i-moon"/></svg><span>主题</span></button>
+<button type="button" class="tool mobile-only" id="viewMobile"><svg class="ico"><use href="#i-map"/></svg><span>投影</span></button>
+</nav>
+</div>
 </section>
 
-<section class="settings-sheet" id="settingsSheet" hidden aria-label="地图设置">
-<header><h2 id="sheetTitle">图层</h2><button id="closeSheet" class="close" aria-label="关闭设置"><img class="icon" src="assets/icons/x.svg" alt=""></button></header>
-<div id="sheetContent"></div>
+<section class="popover" id="popover" data-occlude hidden aria-labelledby="popTitle">
+<header><h3 id="popTitle"></h3><button type="button" class="icon-btn" id="closePopover" aria-label="关闭"><svg class="ico"><use href="#i-x"/></svg></button></header>
+<div id="popContent"></div>
 </section>
 
-<!-- Details remain in the left panel so map interaction never obscures geography. -->
-<div class="hover-card" id="hoverCard" hidden aria-hidden="true"></div>
-<div class="measure-status" id="measureStatus" hidden role="status"></div>
-<div class="status" id="status" hidden role="status"></div>
-<footer class="map-footer"><div class="scale"><span id="scaleText">2,000 km</span><div id="scaleBar"></div></div><p id="mapInstructions">拖动旋转 · 双指缩放 <span>双击靠近</span></p><button id="sourcesButton">影像与地图来源</button></footer>
+<!-- Spotlight search -->
+<div class="spotlight" id="spotlight" role="dialog" aria-modal="true" aria-label="搜索" hidden>
+<div class="spot-panel">
+<div class="spot-field"><svg class="ico"><use href="#i-search"/></svg>
+<label class="sr-only" for="countrySearch">搜索国家、地区或首都</label>
+<input id="countrySearch" type="search" autocomplete="off" spellcheck="false" placeholder="国家、地区、首都，中文或 English" aria-autocomplete="list" aria-controls="searchResults" aria-expanded="false">
+<kbd>esc</kbd></div>
+<div id="searchResults" class="results" role="listbox" hidden></div>
+<div class="spot-hint" id="spotHint"><span>试试</span><button type="button" data-q="台北">台北</button><button type="button" data-q="Tokyo">Tokyo</button><button type="button" data-q="也门">也门</button><button type="button" data-q="巴西">巴西</button><button type="button" data-q="Paris">Paris</button></div>
+</div>
+</div>
+
+<div class="measure-chip" id="measureStatus" hidden role="status"></div>
+<div class="toast" id="toast" hidden role="status"></div>
+<p class="hint" id="hint">拖动平移 · 滚轮缩放 · 双击靠近 · <kbd>/</kbd> 搜索 · <kbd>T</kbd> 主题 · <kbd>G</kbd> 投影</p>
 <div id="mapA11yStatus" class="sr-only" aria-live="polite"></div>
 </main>
+
 <script src="assets/world-countries.js"></script><script src="assets/country-meta.js"></script><script src="assets/map-policy.js"></script><script src="assets/geography-labels.js"></script><script src="assets/earth-textures.js"></script>
-<script src="assets/observatory.js"></script><script src="assets/ui.js"></script>
-</body></html>
+<script src="assets/studio.js"></script><script src="assets/search.js"></script>
+</body>
+</html>
