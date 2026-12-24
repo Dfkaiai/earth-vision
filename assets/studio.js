@@ -101,7 +101,7 @@ function layout(snap){
  const w=innerWidth,h=innerHeight,mobile=w<=760;
  const top=mobile?(rectOf(document.querySelector('.masthead'))?.bottom||0):58;
  const rib=rectOf($('inspector')),rail=rectOf($('dock'));
- const bottom=rib?rib.top:h,right=rail&&!mobile?rail.left-36:w,left=mobile?0:150;
+ const bottom=rib?rib.top:h,right=rail&&!mobile?rail.left-36:w,left=mobile?0:236;
  const aw=Math.max(200,(mobile?w:right-left)-16),ah=Math.max(200,bottom-top-(mobile?12:22));
  view.tcx=mobile?w/2:(left+right)/2;view.tcy=top+(bottom-top)/2;
  view.tr=mobile?Math.min(aw*.5,ah*.5):Math.min(ah*.5,aw*.5);
@@ -122,7 +122,7 @@ uniform vec2 resolution,center;
 uniform float radius,yaw,pitch,night,borders,clouds,grid,flatMapMode,flatScale,flatCY;
 uniform float flatCenterLon;
 uniform vec3 sunWorld,sunCam;
-uniform sampler2D dayMap,nightMap,cloudMap,borderMap,highlightMap,landMap;
+uniform sampler2D dayMap,nightMap,cloudMap,borderMap,highlightMap,landMap,atlasMap;
 const float PI=3.141592653589793;
 const float A1=1.340264,A2=-0.081106,A3=0.000893,A4=0.003796,EM=0.8660254;
 vec3 background(vec2 pixel,vec2 p){
@@ -152,18 +152,15 @@ vec3 surfaceColor(vec3 w,vec2 st,float viewEdge,float pxDeg){
  vec3 cities=texture2D(nightMap,st).rgb;
  float land=texture2D(landMap,st).a;
  float lum=dot(surface,vec3(.299,.587,.114));
- // Atlas: cobalt ocean (lighter over shelves), white relief land with a whisper of vegetation tint
- float shelf=clamp((lum-.06)*7.,0.,1.);
- vec3 sea=mix(vec3(.13,.30,.66),vec3(.30,.55,.86),shelf);
- float lat=abs(w.y);
- vec3 relief=vec3(.985,.988,.992)*(.84+.22*clamp(lum*2.,0.,1.));
- vec3 hue=mix(vec3(lum),surface,.6);
- vec3 landC=mix(relief,hue*1.45,.16);
- landC=mix(landC,vec3(1.),smoothstep(.55,.85,lum)*step(.45,lat+lum*.3));
- vec3 atlas=mix(sea,landC,land);
- atlas*=mix(.86,1.,day);
- atlas=mix(atlas,atlas*vec3(.86,.9,1.08),(1.-day)*.4);
- atlas+=cities*(1.-day)*.25*land;
+ // Atlas: Natural Earth I (land cover colours, shaded relief, ocean-floor relief), gently graded.
+ vec3 base=texture2D(atlasMap,st).rgb;
+ float bl=dot(base,vec3(.299,.587,.114));
+ base=mix(vec3(bl),base,1.18);
+ base=(base-.5)*1.08+.52;
+ base=mix(base*vec3(.80,.90,1.02),base,land);
+ vec3 atlas=base*mix(.52,1.,day);
+ atlas=mix(atlas,atlas*vec3(.62,.72,1.08),(1.-day)*.65);
+ atlas+=cities*vec3(1.,.86,.58)*pow(1.-day,1.3)*1.35*land;
  // Night Flight: true lighting, city lights, sun glint handled in main()
  vec3 flight=surface*(.03+day*(.30+.82*pow(lit,.75)))+cities*pow(1.-day,1.4)*2.5;
  float blue=max(0.,surface.b-max(surface.r,surface.g));
@@ -172,12 +169,12 @@ vec3 surfaceColor(vec3 w,vec2 st,float viewEdge,float pxDeg){
  float twilight=exp(-sd*sd*120.);
  color+=vec3(.6,.25,.05)*twilight*mix(.06,.25,night);
  float cloud=pow(texture2D(cloudMap,st).r,1.6)*clouds;
- color=mix(color,vec3(.95,.97,1.)*mix(.6+.4*day,.05+.95*day*lit,night),cloud*mix(.16,.34,night));
+ color=mix(color,vec3(.95,.97,1.)*mix(.6+.4*day,.05+.95*day*lit,night),cloud*mix(.20,.34,night));
  float border=texture2D(borderMap,st).a*borders;
- color=mix(color,mix(mix(vec3(.80,.88,1.),vec3(.52,.60,.72),land),vec3(.82,.88,1.),night),border*mix(.55,.30,night));
+ color=mix(color,mix(mix(vec3(.92,.96,1.),vec3(.30,.29,.27),land),vec3(.82,.88,1.),night),border*mix(.42,.30,night));
  vec4 sel=texture2D(highlightMap,st);
  vec3 accent=mix(vec3(1.,.78,.08),vec3(1.,.76,.25),night);
- color=mix(color,mix(vec3(1.,.93,.62),accent,night),sel.r*mix(.55,.16,night));
+ color=mix(color,mix(vec3(1.,.90,.45),accent,night),sel.r*mix(.30,.16,night));
  color=mix(color,mix(vec3(.23,.36,.99),vec3(1.,.93,.55),night),sel.b*mix(.6,.55,night));
  color=mix(color,accent,sel.g*.97);
  float latitude=asin(clamp(w.y,-1.,1.))*180./PI;
@@ -279,13 +276,13 @@ async function init(){
   if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);
   const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);
   const a=gl.getAttribLocation(program,'position');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
-  for(const n of ['resolution','center','radius','yaw','pitch','night','borders','clouds','grid','flatMapMode','flatScale','flatCY','flatCenterLon','sunWorld','sunCam','dayMap','nightMap','cloudMap','borderMap','highlightMap','landMap'])uniforms[n]=gl.getUniformLocation(program,n);
-  const imgs=await Promise.all(['day','night','clouds'].map(key=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error('本地地球影像加载失败：'+key));im.src=window.EARTH_TEXTURES[key];})));
+  for(const n of ['resolution','center','radius','yaw','pitch','night','borders','clouds','grid','flatMapMode','flatScale','flatCY','flatCenterLon','sunWorld','sunCam','dayMap','nightMap','cloudMap','borderMap','highlightMap','landMap','atlasMap'])uniforms[n]=gl.getUniformLocation(program,n);
+  const imgs=await Promise.all(['day','night','clouds','atlas'].map(key=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error('本地地球影像加载失败：'+key));im.src=window.EARTH_TEXTURES[key];})));
   const max=gl.getParameter(gl.MAX_TEXTURE_SIZE);
-  imgs.forEach((im,i)=>{let source=im;if(im.width>max){source=document.createElement('canvas');source.width=max;source.height=max/2;source.getContext('2d').drawImage(im,0,0,max,max/2);}makeTexture(source,i);});
+  imgs.forEach((im,i)=>{const unit=i<3?i:6;let source=im;if(im.width>max){source=document.createElement('canvas');source.width=max;source.height=max/2;source.getContext('2d').drawImage(im,0,0,max,max/2);}makeTexture(source,unit);});
   const bc=bordersCanvas.getContext('2d');bc.strokeStyle='#fff';bc.lineWidth=1.1;bc.lineJoin='round';countries.forEach(c=>{countryPath(bc,c);bc.stroke();});
   const lc=landCanvas.getContext('2d');lc.fillStyle='#fff';countries.forEach(c=>{countryPath(lc,c);lc.fill('evenodd');});makeTexture(bordersCanvas,3);makeTexture(highlightCanvas,4);makeTexture(landCanvas,5);
-  ['dayMap','nightMap','cloudMap','borderMap','highlightMap','landMap'].forEach((n,i)=>gl.uniform1i(uniforms[n],i));
+  ['dayMap','nightMap','cloudMap','borderMap','highlightMap','landMap','atlasMap'].forEach((n,i)=>gl.uniform1i(uniforms[n],i));
   state.ready=true;applyChrome();resize();layout(true);if(state.viewMode==='flat'&&innerWidth<=760)state.zoom=state.targetZoom=2.2;state.pitch=constrainPitch(state.pitch);showCountry(byName.get('China'),{pin:true});$('loading').hidden=true;requestDraw();
   setInterval(()=>{if(state.ready){requestDraw();}},30000);
   window.__EARTH_READY__=true;
@@ -351,7 +348,7 @@ function updateSolar(){
 /* ── world clock: civil time from the system time-zone database (DST handled by the browser) ── */
 const CLOCKS=[['北京','Beijing','Asia/Shanghai',116.40,39.90,'China'],['纽约','New York','America/New_York',-74.01,40.71,'United States of America'],['伦敦','London','Europe/London',-0.13,51.51,'United Kingdom'],['洛杉矶','Los Angeles','America/Los_Angeles',-118.24,34.05,'United States of America'],['德黑兰','Tehran','Asia/Tehran',51.39,35.69,'Iran']];
 const clockFmt={};function fmtFor(tz){if(!clockFmt[tz]){try{clockFmt[tz]={t:new Intl.DateTimeFormat('en-GB',{timeZone:tz,hour:'2-digit',minute:'2-digit',hour12:false}),d:new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit'}),o:(()=>{try{return new Intl.DateTimeFormat('en-US',{timeZone:tz,timeZoneName:'shortOffset'});}catch{return null;}})()};}catch{clockFmt[tz]=null;}}return clockFmt[tz];}
-function buildClocks(){const nav=$('worldClock');const head=el('span','wc-title');head.append(el('b',null,'时区时间'),'夏令时自动');nav.append(head);
+function buildClocks(){const nav=$('worldClock');const head=el('span','wc-title');head.append(el('b',null,'时区时间'),'夏令时自动 · 点城市前往');nav.append(head);
  for(const [zh,en,tz,lon,lat,country] of CLOCKS){const b=el('button','wc-city');b.type='button';b.title=zh+' '+en+' · '+tz+' · 点击前往';
   const name=el('span','wc-name');name.append(el('i'),zh);const t=el('span','wc-time');b.append(name,t);
   b.onclick=()=>{const c=byName.get(country);if(c){state.hover=null;showCountry(c,{pin:true});}flyTo(lon,lat,Math.max(fz(2.2),state.zoom),900);};nav.append(b);}}
@@ -362,7 +359,7 @@ function updateClocks(){const now=solarTime(),nav=$('worldClock');if(!nav.childr
   const rel=date===ref?'':date>ref?'+1天':'−1天',day=solarAt(lon,lat).elevation>-.8;
   const key=time+off+rel+day;if(node.dataset.k===key)return;node.dataset.k=key;
   node.firstChild.firstChild.className=day?'':'night';
-  const t=node.lastChild;t.replaceChildren(time);if(rel)t.append(el('em',null,rel));t.append(el('small',null,off||tz));
+  const t=node.lastChild;t.replaceChildren(time);const sm=el('small',null,off||tz);if(rel)sm.append(' · ',el('em',null,rel));t.append(sm);
   node.setAttribute('aria-label',zh+' '+time+(rel?'（相对北京'+rel+'）':'')+' '+(off||tz)+(day?' 白天':' 夜间'));});}
 const textCache={};function setText(id,t){if(textCache[id]!==t){textCache[id]=t;$(id).textContent=t;}}
 
@@ -407,7 +404,7 @@ const LATIN='-apple-system,"SF Pro Text","Helvetica Neue",Arial,sans-serif';
 function palette(){const n=state.theme==='night-flight';return n?{
  country:'#eef3ff',countryActive:'#ffc96e',en:'rgba(190,210,240,.78)',halo:'rgba(2,6,14,.78)',capital:'#ffe4b0',dot:'#ffb547',dotRing:'rgba(4,8,18,.92)',ocean:'#9fc4ff',water:'#8fb6e8',land:'#e8cc98',ref:'rgba(255,210,150,.75)',measure:'#ffb547',oceanHalo:'rgba(2,6,14,.7)',inland:'#9cc0f0'
 }:{
- country:'#0b1630',countryActive:'#2b46e6',en:'rgba(11,22,48,.62)',halo:'rgba(255,255,255,.88)',capital:'#0b1630',dot:'#3b5bfd',dotRing:'#ffffff',ocean:'#ffffff',water:'#e6f0ff',land:'#6d5427',ref:'rgba(255,255,255,.92)',measure:'#3b5bfd',oceanHalo:'rgba(18,52,130,.55)',inland:'#2c5cc5'};}
+ country:'#0b1630',countryActive:'#2b46e6',en:'rgba(11,22,48,.62)',halo:'rgba(255,255,255,.88)',capital:'#0b1630',dot:'#3b5bfd',dotRing:'#ffffff',ocean:'#1f4f86',water:'#2a5d8f',land:'#6d4f22',ref:'rgba(30,70,130,.9)',measure:'#3b5bfd',oceanHalo:'rgba(255,255,255,.85)',inland:'#2c5cc5'};}
 function occluders(){const out=[];document.querySelectorAll('[data-occlude]').forEach(el=>{if(el.hidden)return;if(el.classList.contains('masthead')){for(const ch of el.children){const r=ch.getBoundingClientRect();if(r.width)out.push({left:r.left-8,right:r.right+8,top:r.top-8,bottom:r.bottom+8});}return;}const r=el.getBoundingClientRect();if(r.width&&getComputedStyle(el).display!=='none')out.push({left:r.left-8,right:r.right+8,top:r.top-8,bottom:r.bottom+8});});return out;}
 function drawLabels(){
  ctx.setTransform(view.dpr,0,0,view.dpr,0,0);ctx.clearRect(0,0,view.w,view.h);
@@ -443,7 +440,7 @@ function drawLabels(){
   for(const [x,y,al] of cands){const l=al==='left'?x:al==='right'?x-m.w:x-m.w/2;const box={left:l-2,right:l+m.w+2,top:y-size*.9,bottom:y-size*.9+h+2};if(free(box)){boxes.push(box);
    ctx.textAlign=al;ctx.lineJoin='round';ctx.strokeStyle=P.halo;ctx.font=weight+' '+size+'px '+FONT;ctx.lineWidth=3;ctx.strokeText(d.cap.zh,x,y);ctx.fillStyle=P.capital;ctx.fillText(d.cap.zh,x,y);
    if(d.active&&d.cap.en){ctx.font='500 10px '+LATIN;ctx.lineWidth=2.4;ctx.strokeText(d.cap.en,x,y+12);ctx.fillStyle=P.en;ctx.fillText(d.cap.en,x,y+12);}return true;}}return false;}
- if(state.layers.solar)for(const b of drawSolar(P))boxes.push(b);
+ if(state.layers.solar)for(const b of drawSolar(P,free))boxes.push(b);
  // 1. active countries and their capitals first (selected object has priority)
  if(state.layers.countries)for(const c of [hover,selected,...activeSet]){if(!c||c._done)continue;c._done=true;text(c.zh,c.en,...c.anchor,{size:c===hover||c===selected?20:16,weight:700,color:P.countryActive,country:c.name,spacing:1,alt:true,avoid:c.area<30?screenBox(c):null});}
  for(const c of countries)c._done=false;
@@ -472,7 +469,7 @@ function drawLabels(){
 }
 function screenBox(c){const k=c.rings.map(r=>area(r[0])).reduce((bi,a,i,arr)=>a>arr[bi]?i:bi,0),b=c.boxes[k];let l=Infinity,r=-Infinity,t=Infinity,btm=-Infinity;for(const [lo,la] of [[b[0],b[2]],[b[0],b[3]],[b[1],b[2]],[b[1],b[3]],[(b[0]+b[1])/2,b[2]],[(b[0]+b[1])/2,b[3]]]){const q=project(norm(lo),la);if(q.z<=0)return null;l=Math.min(l,q.x);r=Math.max(r,q.x);t=Math.min(t,q.y);btm=Math.max(btm,q.y);}return {left:l,right:r,top:t,bottom:btm};}
 /* terminator (dawn / dusk lines), subsolar point and the live probe */
-function drawSolar(P){
+function drawSolar(P,free=()=>true){
  const out=[];const sun=state.sun;if(!sun)return out;const s=geoV(sun.lon,sun.lat),night=state.theme==='night-flight',globe=state.viewMode!=='flat';
  let e1=Math.abs(s[1])<.9?[0,1,0]:[1,0,0];const dot=e1[0]*s[0]+e1[1]*s[1]+e1[2]*s[2];e1=e1.map((v,i)=>v-dot*s[i]);const l1=Math.hypot(...e1);e1=e1.map(v=>v/l1);
  const e2=[s[1]*e1[2]-s[2]*e1[1],s[2]*e1[0]-s[0]*e1[2],s[0]*e1[1]-s[1]*e1[0]];
@@ -490,7 +487,8 @@ function drawSolar(P){
   ctx.beginPath();seg.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
   ctx.strokeStyle=colors[kind];ctx.shadowColor=colors[kind];ctx.shadowBlur=night?10:6;ctx.lineWidth=night?1.8:1.6;ctx.setLineDash([]);ctx.stroke();ctx.shadowBlur=0;}
  // labels near the middle of the longest visible segment of each line
- const label=(txt,en,kind)=>{const seg=segs[kind].sort((a,b)=>b.length-a.length)[0];if(!seg||seg.length<12)return;const [x,y]=seg[Math.floor(seg.length*.5)];
+ const label=(txt,en,kind)=>{const seg=segs[kind].sort((a,b)=>b.length-a.length)[0];if(!seg||seg.length<12)return;ctx.font='600 11px '+FONT;const lw=ctx.measureText(txt+' '+en).width;let x,y;
+  for(const f of [.5,.42,.58,.34,.66,.26,.74,.18,.82]){const q=seg[Math.floor(seg.length*f)];if(free({left:q[0]-lw/2-3,right:q[0]+lw/2+3,top:q[1]-21,bottom:q[1]-3})){[x,y]=q;break;}}if(x===undefined)return;
   ctx.font='600 11px '+FONT;ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle=night?'rgba(2,6,14,.8)':'rgba(255,255,255,.92)';ctx.strokeText(txt+' '+en,x,y-8);ctx.fillStyle=colors[kind];ctx.fillText(txt+' '+en,x,y-8);const w=ctx.measureText(txt+' '+en).width;out.push({left:x-w/2-3,right:x+w/2+3,top:y-21,bottom:y-3});};
  label('晨线','Dawn','dawn');label('昏线','Dusk','dusk');
  // subsolar point
@@ -499,7 +497,7 @@ function drawSolar(P){
   const g=ctx.createRadialGradient(0,0,0,0,0,26);g.addColorStop(0,'rgba(255,214,110,.9)');g.addColorStop(1,'rgba(255,190,70,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,26,0,7);ctx.fill();
   ctx.strokeStyle='rgba(255,170,40,.95)';ctx.lineWidth=1.6;for(let k=0;k<8;k++){const a=k*Math.PI/4;ctx.beginPath();ctx.moveTo(Math.cos(a)*10,Math.sin(a)*10);ctx.lineTo(Math.cos(a)*15,Math.sin(a)*15);ctx.stroke();}
   ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,0,6.5,0,7);ctx.fill();ctx.fillStyle='#ffb02e';ctx.beginPath();ctx.arc(0,0,4.5,0,7);ctx.fill();ctx.restore();
-  ctx.font='600 11px '+FONT;ctx.textAlign='left';ctx.lineWidth=3;ctx.strokeStyle=night?'rgba(2,6,14,.8)':'rgba(255,255,255,.92)';const lt='太阳直射点 '+Math.abs(sun.lat).toFixed(1)+'°'+(sun.lat>=0?'N':'S');ctx.strokeText(lt,sp.x+18,sp.y+4);ctx.fillStyle=night?'#ffd58c':'#9a5a00';ctx.fillText(lt,sp.x+18,sp.y+4);out.push({left:sp.x-16,right:sp.x+22+ctx.measureText(lt).width,top:sp.y-16,bottom:sp.y+16});}
+  ctx.font='600 11px '+FONT;ctx.textAlign='left';ctx.lineWidth=3;ctx.strokeStyle=night?'rgba(2,6,14,.8)':'rgba(255,255,255,.92)';const lt='太阳直射点 '+Math.abs(sun.lat).toFixed(1)+'°'+(sun.lat>=0?'N':'S');const ltw=ctx.measureText(lt).width;if(free({left:sp.x+16,right:sp.x+20+ltw,top:sp.y-9,bottom:sp.y+8})){ctx.strokeText(lt,sp.x+18,sp.y+4);ctx.fillStyle=night?'#ffd58c':'#9a5a00';ctx.fillText(lt,sp.x+18,sp.y+4);}out.push({left:sp.x-16,right:sp.x+22+ctx.measureText(lt).width,top:sp.y-16,bottom:sp.y+16});}
  // live probe: reticle + great-circle arc toward the sun (its length is 90° minus the sun's elevation)
  const pr=state.probe;
  if(pr&&pr.src==='cursor'){const p=project(pr.lon,pr.lat);if(p.z>0){

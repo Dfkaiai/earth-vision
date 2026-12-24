@@ -18,7 +18,7 @@
 
 ## 功能
 
-- **两种界面，原地切换。** 右上角视图选择器在观测站与夜航、三维地球与等积平面之间切换，不刷新页面，位置、选区、缩放和图层都保留。观测站是钴蓝海洋配白色地形的清晰读图画法；夜航呈现真实地表、城市灯光、海面太阳反光和大气。
+- **两种界面，原地切换。** 右上角视图选择器在观测站与夜航、三维地球与等积平面之间切换，不刷新页面，位置、选区、缩放和图层都保留。观测站用 Natural Earth I 底图（地表色、地形晕渲、海底起伏），清晰易读；夜航呈现真实地表、城市灯光、海面太阳反光和大气。
 - **等积平面。** 平面模式使用 Equal Earth 等积投影；底图、点选反算、标注、测距和轮廓共用同一组投影公式。
 - **悬停预览、点击固定。** 指向陆地时黄色描边和底部资料卡同步更新；点击或触摸固定选择，离开陆地回到已固定的对象。资料卡显示国旗、中英文名称、首都或行政中心、所属、位置、坐标和简介。
 - **实时日照联动。** 移动指针、拖动地球或拖动日照时间时，顶部读数实时显示指针处的当地太阳时、太阳高度、昼长和日出日落；底部日照色带按所在纬度重画昼夜段；地图上画出晨线、昏线和太阳直射点。
@@ -38,7 +38,8 @@
     assets/country-meta.js     中文名称、首都与说明
     assets/map-policy.js       地图显示规则（台湾省等）
     assets/geography-labels.js 海域、海峡、岛屿、地形、河湖标注
-    assets/earth-textures.js   内嵌地表、夜景、云层影像
+    assets/earth-textures.js   内嵌地表、夜景、云层影像（夜航）
+    assets/atlas-texture.js    内嵌 Natural Earth I 底图（观测站）
     scripts/check.cjs          静态检查（资源、脚本、数据、边界）
     scripts/browser-check.cjs  可选的浏览器验收（file://、四种视图、台湾省规则、搜索、手势、触控）
 
@@ -65,4 +66,4 @@
 
 ## 许可与贡献
 
-原创代码采用 MIT。[第三方说明](THIRD_PARTY_NOTICES.md) 分别列明 CC BY 4.0 纹理、公共领域 Natural Earth 边界和 MIT 图标；不要统称所有素材为原创或全部 MIT。见 [贡献指南](CONTRIBUTING.md)、[安全说明](SECURITY.md)、[验证记录](docs/VERIFICATION.md)、[更新记录](CHANGELOG.md)。
+原创代码采用 MIT。[第三方说明](THIRD_PARTY_NOTICES.md) 分别列明 CC BY 4.0 纹理、公共领域 Natural Earth 边界与底图、MIT 图标；不要统称所有素材为原创或全部 MIT。见 [贡献指南](CONTRIBUTING.md)、[安全说明](SECURITY.md)、[验证记录](docs/VERIFICATION.md)、[更新记录](CHANGELOG.md)。
