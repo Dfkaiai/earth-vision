@@ -2,7 +2,7 @@
 
 **中文** | [English](README.en.md)
 
-浏览器端、可离线运行的交互地球与等积平面地图。用来日常查地理位置、比较距离、看昼夜和各地时间。两种界面：太空实景（Space）与立体沙盘（Relief）。仓库：[fukaichgong/earth-vision](https://github.com/fukaichgong/earth-vision)。
+浏览器端、可离线运行的交互地球与等积平面地图。用来日常查地理位置、比较距离、看昼夜和各地时间。两种界面：太空实景（Space）与立体沙盘（Relief）。仓库：[Dfkaiai/earth-vision](https://github.com/Dfkaiai/earth-vision)。
 
 ![太空实景 · 三维地球](docs/screenshots/space-globe.jpg)
 

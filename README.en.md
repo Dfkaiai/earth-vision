@@ -2,7 +2,7 @@
 
 [中文](README.md) | **English**
 
-An interactive globe and equal-area flat map that runs in the browser and works offline. Use it for everyday geography: looking up places, comparing distances, and checking day, night and local time around the world. It comes in two looks: Space and Relief. Repository: [fukaichgong/earth-vision](https://github.com/fukaichgong/earth-vision).
+An interactive globe and equal-area flat map that runs in the browser and works offline. Use it for everyday geography: looking up places, comparing distances, and checking day, night and local time around the world. It comes in two looks: Space and Relief. Repository: [Dfkaiai/earth-vision](https://github.com/Dfkaiai/earth-vision).
 
 ![Space · 3D globe](docs/screenshots/space-globe.jpg)
 
