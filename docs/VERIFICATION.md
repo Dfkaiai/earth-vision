@@ -1,6 +1,6 @@
 # 本地验证记录
 
-核对日期：2026-12-25；范围为 0.3.0（太空实景、立体沙盘·极光翡翠配色）。云端 CI 状态以 [GitHub Actions](https://github.com/fukaichgong/earth-vision/actions) 的实际运行记录为准。
+核对日期：2026-12-25；范围为 0.3.0（太空实景、立体沙盘·极光翡翠配色）。云端 CI 状态以 [GitHub Actions](https://github.com/Dfkaiai/earth-vision/actions) 的实际运行记录为准。
 
 ## 环境
 
