@@ -16,6 +16,10 @@ if(fs.existsSync(path.join(root,'assets/world-countries.js'))){
  assert(context.window.WORLD_GEOJSON.features.length>150,'Country data missing');
  assert(context.window.WORLD_GEOJSON.features.some(f=>f.properties.name==='China'),'China data missing');
  assert(context.window.WORLD_GEOJSON.features.every(f=>f.geometry&&f.geometry.coordinates),'Invalid geometry');
+ const {COUNTRY_META:meta,GEOGRAPHY_LABELS:labels}=context.window;
+ for(const f of context.window.WORLD_GEOJSON.features){const m=meta[f.properties.name];assert(m&&m.regionZh&&m.regionEn,'Region missing: '+f.properties.name);
+  for(const o of [m,...(m.capitals||[])])for(const k of Object.keys(o))if(k.endsWith('Zh')&&o[k])assert(k==='capitalZh'||k==='capitalLabelZh'||o[k.slice(0,-2)+'En'],'English text missing: '+f.properties.name+' '+k);}
+ for(const [kind,items] of Object.entries(labels))for(const it of items)assert(it.length===4&&/[\u4e00-\u9fff]/.test(it[0])&&(it[1]===null||/^[\x20-\u024f]+$/.test(it[1]))&&Math.abs(it[2])<=180&&Math.abs(it[3])<=90,'Bad label: '+kind+' '+it[0]);
  for(const key of ['day','night','clouds','atlas','relief'])assert(context.window.EARTH_TEXTURES[key].startsWith('data:image/'),'Texture missing: '+key);
  for(const f of files.filter(p=>/\.(?:js|cjs)$/.test(p)))new vm.Script(fs.readFileSync(f,'utf8'),{filename:f});
 }

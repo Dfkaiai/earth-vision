@@ -13,6 +13,7 @@
 (() => {
 'use strict';
 const $=id=>document.getElementById(id);
+const I18N=window.EARTH_I18N,L=I18N.L,isEn=()=>I18N.lang==='en';
 const root=document.documentElement;
 const rad=x=>x*Math.PI/180, deg=x=>x*180/Math.PI, clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), norm=x=>((x+180)%360+360)%360-180;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -20,19 +21,31 @@ const features=window.WORLD_GEOJSON.features, meta=window.COUNTRY_META||{};
 const canvas=$('globe'), labelCanvas=$('labels'), fadeCanvas=$('fade'), ctx=labelCanvas.getContext('2d');
 
 /* ── data (unchanged policy from original) ── */
-const anchorOverrides={China:[104,35],Russia:[96,61],Canada:[-105,58],"United States of America":[-100,39],France:[2,47],Norway:[10,63],Indonesia:[117,-3],Japan:[137,37],Australia:[134,-25],Brazil:[-52,-12],India:[79,22],"New Zealand":[173,-41],Antarctica:[30,-80],"United Kingdom":[-2,54],Malaysia:[104,4],Chile:[-71,-29],Vietnam:[107,16]};
+const anchorOverrides={China:[104,35],Russia:[96,61],Canada:[-105,58],"United States of America":[-100,39],France:[2,47],Norway:[10,63],Indonesia:[117,-3],Japan:[137,37],Australia:[134,-25],Brazil:[-52,-12],India:[79,22],"New Zealand":[173,-41],Antarctica:[30,-80],"United Kingdom":[-2,54],Malaysia:[102.4,4.2],Chile:[-71,-29],Vietnam:[108,13.8],Thailand:[101.5,15.6],Philippines:[121.2,16.8],Greece:[22,39.3],Croatia:[15.8,45.4],Haiti:[-72.3,19.1],Israel:[34.9,31]};
 const commonNames={China:"中国","United States of America":"美国","United Kingdom":"英国","South Korea":"韩国","North Korea":"朝鲜",Taiwan:"台湾省"};
 const copy={
 China:"从青藏高原到东南沿海，山川与河流连接着广阔的东亚大陆。向北寻找蒙古高原，向南探索季风塑造的海岸。",
 Japan:"日本列岛位于西北太平洋。从北海道到琉球群岛，岛弧沿亚洲大陆东缘延伸，山地与海岸相互交织。",
 India:"喜马拉雅山脉以南，恒河平原连接德干高原，印度半岛伸入阿拉伯海与孟加拉湾之间。",
-France:"法国本土位于欧洲西部，连接大西洋与地中海；阿尔卑斯山和比利牛斯山构成鲜明的地形边界。地图也包含其海外领土。",
+France:"法国本土位于欧洲西部，连接大西洋与地中海；阿尔卑斯山和比利牛斯山构成鲜明的地形边界。地图也包含法属圭亚那等海外领土。",
 Brazil:"亚马孙盆地与巴西高原构成南美洲东部的广阔地貌，大西洋海岸向南延伸。",
 Australia:"印度洋与太平洋之间的大陆。干旱内陆、东部山地与广阔海岸共同塑造了澳大利亚。",
-"United States of America":"北美大陆中部连接大西洋与太平洋；阿拉斯加与夏威夷呈现出截然不同的高纬度和海岛地貌。",
+"United States of America":"本土横贯北美大陆中部，连接大西洋与太平洋；阿拉斯加与夏威夷呈现出截然不同的高纬度和海岛地貌。",
 Russia:"横跨欧亚大陆北部，从东欧平原、乌拉尔山脉到西伯利亚，再延伸至太平洋沿岸。",
 Yemen:"也门位于阿拉伯半岛西南端，面向红海和亚丁湾。萨那地处高原；亚丁是重要的沿海城市。",
 Taiwan:"台湾省位于中国东南沿海，隔台湾海峡与福建相望；台北市作为省级行政中心表示。"
+};
+const copyEn={
+"China": "From the Tibetan Plateau to the southeast coast, mountains and great rivers tie together a vast part of East Asia. Look north for the Mongolian Plateau and south for coasts shaped by the monsoon.",
+"Japan": "The Japanese archipelago lies in the northwest Pacific. From Hokkaido to the Ryukyu Islands, the arc follows the eastern edge of the Asian continent, with mountains close to the sea.",
+"India": "South of the Himalayas, the Ganges plain meets the Deccan Plateau, and the peninsula reaches out between the Arabian Sea and the Bay of Bengal.",
+"France": "Mainland France lies in Western Europe between the Atlantic and the Mediterranean, with the Alps and the Pyrenees as natural borders. This map also includes some overseas territory, such as French Guiana.",
+"Brazil": "The Amazon Basin and the Brazilian Highlands make up much of eastern South America, with a long Atlantic coast running south.",
+"Australia": "A continent between the Indian and Pacific Oceans, shaped by a dry interior, eastern highlands and long coasts.",
+"United States of America": "The contiguous states span North America from the Atlantic to the Pacific. Alaska reaches into the Arctic, and Hawaii is a chain of volcanic islands in the Pacific.",
+"Russia": "Stretches across northern Eurasia, from the East European Plain and the Urals through Siberia to the Pacific coast.",
+"Yemen": "Yemen sits at the southwest corner of the Arabian Peninsula, facing the Red Sea and the Gulf of Aden. Sana'a stands in the highlands; Aden is the main port city.",
+"Taiwan": "Taiwan Province lies off China's southeast coast, across the Taiwan Strait from Fujian. Taipei is shown as the provincial administrative centre."
 };
 function polygons(f){return f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates;}
 function unwrap(ring){let previous=ring[0][0];return ring.map(([lon,lat],i)=>{if(i){while(lon-previous>180)lon-=360;while(lon-previous< -180)lon+=360;}previous=lon;return [lon,lat];});}
@@ -44,13 +57,14 @@ const countries=features.map((f,i)=>{
  const anchor=anchorOverrides[p.name]||[norm(main.reduce((s,q)=>s+q[0],0)/main.length),main.reduce((s,q)=>s+q[1],0)/main.length];
  const capital=Array.isArray(m.capitals)?m.capitals:[{zh:m.capitalZh||p.capital,en:m.capitalEn||p.capital,lon:m.capitalLon??p.capital_lon,lat:m.capitalLat??p.capital_lat}];
  const boxes=rings.map(r=>bbox(r[0]));
- return {i,f,p,m,rings,boxes,anchor,name:p.name,parent:p.parentName||null,zh:commonNames[p.name]||p.zh||p.name,en:p.displayEn||p.name,flag:m.flag||p.flag||'◌',area:area(main),
+ return {i,f,p,m,rings,boxes,anchor,name:p.name,parent:p.parentName||null,zh:commonNames[p.name]||p.zh||p.name,en:m.displayEn||p.displayEn||p.name,flag:m.flag||p.flag||'◌',area:area(main),
   provincial:!!(p.parentName||m.capitalLabelZh&&m.capitalLabelZh!=='首都'),
   capital:capital.filter(c=>Number.isFinite(c.lon)&&Number.isFinite(c.lat))};
 });
+const nameOf=c=>L(c.zh,c.en),capOf=cap=>L(cap.zh,cap.en||cap.zh);
 const byName=new Map(countries.map(c=>[c.name,c]));
 const countryOrder=countries.slice().sort((a,b)=>b.area-a.area);
-const oceans=[[160,12,'太平洋','Pacific Ocean'],[-150,4,'太平洋','Pacific Ocean'],[-30,12,'大西洋','Atlantic Ocean'],[78,-18,'印度洋','Indian Ocean'],[50,79,'北冰洋','Arctic Ocean'],[100,-58,'南冰洋','Southern Ocean']];
+const oceans=[[160,12,'太平洋','Pacific Ocean'],[-150,4,'太平洋','Pacific Ocean'],[-30,12,'大西洋','Atlantic Ocean'],[78,-18,'印度洋','Indian Ocean'],[-10,82,'北冰洋','Arctic Ocean'],[100,-58,'南冰洋','Southern Ocean']];
 
 /* ── state ── */
 const styleOf=()=>state.theme==='night-flight'?'space':'relief';
@@ -59,7 +73,7 @@ const HOME={lon:108,lat:28,zoom:1};
 const state={yaw:rad(-HOME.lon),pitch:rad(HOME.lat),zoom:1,targetZoom:1,viewMode:root.dataset.view==='flat'?'flat':'globe',theme:root.dataset.theme,
  selected:'China',hover:null,drag:null,pointers:new Map(),vx:0,vy:0,focus:null,measure:false,measurePoints:[],
  layers:Object.assign({solar:true,borders:true,clouds:true,graticule:true,countries:true,capitals:true,oceans:true,geography:true},saved.layers||{}),
- ready:false,frame:0,last:0,solar:{amount:1,elevation:0,phase:'白天',hour:12},solarOffset:0,solarNow:null,collapsed:false};
+ ready:false,frame:0,last:0,solar:{amount:1,elevation:0,phase:'day',hour:12},solarOffset:0,solarNow:null,collapsed:false};
 const view={w:0,h:0,cx:0,cy:0,r:0,dpr:1,tcx:0,tcy:0,tr:0,availW:0,availH:0,tw:0,th:0};
 let gl,program,uniforms={},textures=[],dirty=true,hoverPending=null,hoverAt=0,lastMask='',toastTimer,layoutDirty=true;
 const perf={cpu:[],intervals:[],frames:0,errors:[]};
@@ -314,13 +328,13 @@ function updateHighlight(){
 async function init(){
  try{
   gl=canvas.getContext('webgl',{alpha:false,antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:false});
-  if(!gl)throw Error('当前浏览器无法启用 WebGL，请在 Safari 或 Chrome 中打开。');
+  if(!gl)throw Error(L('当前浏览器无法启用 WebGL，请在 Safari 或 Chrome 中打开。','This browser cannot start WebGL. Please open the map in Safari or Chrome.'));
   program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,vertex));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fragment));gl.linkProgram(program);
   if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);
   const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);
   const a=gl.getAttribLocation(program,'position');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
   for(const n of ['resolution','center','radius','yaw','pitch','night','borders','clouds','grid','flatMapMode','flatScale','flatCY','flatCenterLon','sunWorld','sunCam','dayMap','nightMap','cloudMap','borderMap','highlightMap','landMap','atlasMap','reliefMap','styleMode'])uniforms[n]=gl.getUniformLocation(program,n);
-  const imgs=await Promise.all(['day','night','clouds','atlas','relief'].map(key=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error('本地地球影像加载失败：'+key));im.src=window.EARTH_TEXTURES[key];})));
+  const imgs=await Promise.all(['day','night','clouds','atlas','relief'].map(key=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error(L('本地地球影像加载失败：','Could not load the Earth imagery: ')+key));im.src=window.EARTH_TEXTURES[key];})));
   const max=gl.getParameter(gl.MAX_TEXTURE_SIZE);
   imgs.forEach((im,i)=>{const unit=i<3?i:i===3?6:7;let source=im;if(im.width>max){source=document.createElement('canvas');source.width=max;source.height=max/2;source.getContext('2d').drawImage(im,0,0,max,max/2);}makeTexture(source,unit);});
   const bc=bordersCanvas.getContext('2d');bc.strokeStyle='#fff';bc.lineWidth=1.1;bc.lineJoin='round';countries.forEach(c=>{countryPath(bc,c);bc.stroke();});
@@ -329,16 +343,19 @@ async function init(){
   state.ready=true;applyChrome();resize();layout(true);if(state.viewMode==='flat'&&innerWidth<=760)state.zoom=state.targetZoom=2.2;state.pitch=constrainPitch(state.pitch);showCountry(byName.get('China'),{pin:true});$('loading').hidden=true;requestDraw();
   setInterval(()=>{if(state.ready){requestDraw();}},30000);
   window.__EARTH_READY__=true;
- }catch(error){perf.errors.push(error.message);$('loading').replaceChildren();const s=document.createElement('span');s.textContent='地图暂时无法打开';const m=document.createElement('small');m.textContent=error.message;$('loading').append(s,m);console.error(error);}
+ }catch(error){perf.errors.push(error.message);$('loading').replaceChildren();const s=document.createElement('span');s.textContent=L('地图暂时无法打开','The map cannot open right now');const m=document.createElement('small');m.textContent=error.message;$('loading').append(s,m);console.error(error);}
 }
 
 /* ── sun ── */
 function solarSmooth(x){x=clamp(x,0,1);return x*x*(3-2*x);}
+/* Subsolar point from the Astronomical Almanac's low-precision formulas (about 0.01°), including the
+ * equation of time. `utc` is the apparent solar time at longitude 0, so solar noon is exactly 12:00. */
 function sunPosition(now){
- const date=new Date(now),yearStart=Date.UTC(date.getUTCFullYear(),0,0),day=Math.floor((Date.UTC(date.getUTCFullYear(),date.getUTCMonth(),date.getUTCDate())-yearStart)/86400000);
- const utc=date.getUTCHours()+date.getUTCMinutes()/60+date.getUTCSeconds()/3600;
- const decl=-23.44*Math.cos(2*Math.PI*(day+10)/365);
- return {lon:norm(-(utc-12)*15),lat:decl,utc};
+ const n=now/86400000-10957.5,L0=280.46+.9856474*n,g=rad(357.528+.9856003*n);
+ const lambda=rad(L0+1.915*Math.sin(g)+.02*Math.sin(2*g)),eps=rad(23.439-4e-7*n);
+ const ra=deg(Math.atan2(Math.cos(eps)*Math.sin(lambda),Math.cos(lambda))),lat=deg(Math.asin(Math.sin(eps)*Math.sin(lambda)));
+ const lon=norm((ra-(280.46062+360.98564737*n))%360);
+ return {lon,lat,utc:12-lon/15};
 }
 function solarTime(){return (state.solarNow??Date.now())+state.solarOffset*3600000;}
 const hm=h=>{h=((h%24)+24)%24;let H=Math.floor(h),M=Math.round((h-H)*60);if(M===60){H=(H+1)%24;M=0;}return String(H).padStart(2,'0')+':'+String(M).padStart(2,'0');};
@@ -348,29 +365,32 @@ function dayInfo(lat,decl,alt=-.833){const c=(Math.sin(rad(alt))-Math.sin(rad(la
  if(c<=-1)return {polar:'day',len:24};if(c>=1)return {polar:'night',len:0};const H=deg(Math.acos(c))/15;return {rise:12-H,set:12+H,len:2*H,polar:null};}
 function solarAt(lon,lat){const sun=state.sun,hour=(sun.utc+lon/15+48)%24,a=geoV(lon,lat),s=state.solar.world||geoV(sun.lon,sun.lat);
  const elevation=deg(Math.asin(clamp(a[0]*s[0]+a[1]*s[1]+a[2]*s[2],-1,1)));
- const phase=elevation>6?'白天':elevation>-0.8?(hour<12?'日出':'日落'):elevation>-9?(hour<12?'黎明':'黄昏'):'夜间';
+ const phase=elevation>6?'day':elevation>-0.8?(hour<12?'sunrise':'sunset'):elevation>-9?(hour<12?'dawn':'dusk'):'night';
  return {hour,elevation,phase,day:dayInfo(lat,sun.lat),civil:dayInfo(lat,sun.lat,-6)};}
+const PHASES={day:['白天','Day'],sunrise:['日出','Sunrise'],sunset:['日落','Sunset'],dawn:['黎明','Dawn'],dusk:['黄昏','Dusk'],night:['夜间','Night']};
+const phaseName=k=>L(...PHASES[k]);
+const capitalLabelOf=c=>L(c.m.capitalLabelZh||'首都',c.m.capitalLabelEn||'Capital');
+const duration=h=>{const m=Math.round(h*60);return Math.floor(m/60)+'h'+String(m%60).padStart(2,'0')+'m';};
 /* the point the live readout follows: pointer > pinned capital > view centre */
 function probeGeo(){
  if(state.probeScreen){const g=invert(state.probeScreen.x,state.probeScreen.y);if(g)return {lon:g[0],lat:g[1],src:'cursor'};}
- const c=byName.get(state.hover||state.selected);if(c&&c.capital[0])return {lon:c.capital[0].lon,lat:c.capital[0].lat,src:'capital',name:c.capital[0].zh};
+ const c=byName.get(state.hover||state.selected);if(c&&c.capital[0])return {lon:c.capital[0].lon,lat:c.capital[0].lat,src:'capital',name:capOf(c.capital[0]),label:capitalLabelOf(c)};
  return {lon:norm(-deg(state.yaw)),lat:deg(state.pitch),src:'center'};}
 function updateSolar(){
  const sun=sunPosition(solarTime());state.sun=sun;state.solar.world=geoV(sun.lon,sun.lat);
  const pr=probeGeo();state.probe=pr;const S=solarAt(pr.lon,pr.lat);
  const amount=solarSmooth((S.elevation+9)/17);
- const phaseEn={白天:'Day',日出:'Sunrise',日落:'Sunset',黎明:'Dawn',黄昏:'Dusk',夜间:'Night'}[S.phase];
  Object.assign(state.solar,{amount,elevation:S.elevation,phase:S.phase,hour:S.hour});
- const where=pr.src==='cursor'?'指针处':pr.src==='capital'?pr.name:'视野中心';
- setText('solarPhase',S.phase+' · '+hm(S.hour));setText('solarDetails',(state.solarOffset?'预览 · ':'')+where+'当地太阳时 · '+phaseEn);
+ const spot=pr.src==='cursor'?L('指针处','Pointer'):L('视野中心','View centre'),where=pr.src==='capital'?pr.name:spot;
+ setText('solarPhase',phaseName(S.phase)+' · '+hm(S.hour));setText('solarDetails',(state.solarOffset?L('预览 · ','Preview · '):'')+where+L('当地太阳时',' · solar time'));
  $('solarMarker').style.left=(S.hour/24*100).toFixed(2)+'%';if(!solarDragging)$('solarRange').value=S.hour.toFixed(2);$('solarNow').hidden=!state.solarOffset;
  root.style.setProperty('--solar-amount',amount.toFixed(3));
  // live readout
- setText('probeSrc',pr.src==='cursor'?'指针处':pr.src==='capital'?(pr.name+' · 首都点'):'视野中心');
+ setText('probeSrc',pr.src==='capital'?pr.name+' · '+pr.label:spot);
  document.querySelector('.probe').classList.toggle('is-cursor',pr.src==='cursor');
  setText('probeTime',hm(S.hour));const pt=$('probeTime');pt.classList.toggle('is-night',S.elevation<-.8);
  setText('probeElev',(S.elevation>=0?'+':'')+S.elevation.toFixed(1)+'°');
- const d=S.day;setText('probeDay',d.polar==='day'?'极昼 24h':d.polar==='night'?'极夜 0h':Math.floor(d.len)+'h'+String(Math.round((d.len%1)*60)).padStart(2,'0')+'m');
+ const d=S.day;setText('probeDay',d.polar==='day'?L('极昼 24h','24h, polar day'):d.polar==='night'?L('极夜 0h','0h, polar night'):duration(d.len));
  setText('probeRiseSet',d.polar?'—':hm(d.rise)+' · '+hm(d.set));
  // daylight band follows the latitude: night, civil twilight, day
  const c=S.civil,N='#1b2a5e',T1='#f08a5d',T2='#ffd27a',D='#a9d8f6',DN='#c4e6fb',T3='#ffc76a',T4='#ec6f4c';let g;
@@ -379,31 +399,31 @@ function updateSolar(){
  else{const p=h=>(clamp(h,0,24)/24*100).toFixed(2)+'%',cr=c.polar==='day'?0:c.rise,cs=c.polar==='day'?24:c.set;
   g=`linear-gradient(90deg,${N} 0%,${N} ${p(cr)},${T1} ${p(d.rise)},${T2} ${p(d.rise+.7)},${D} ${p(d.rise+2)},${DN} 50%,${D} ${p(d.set-2)},${T3} ${p(d.set-.7)},${T4} ${p(d.set)},${N} ${p(cs)},${N} 100%)`;}
  if(g!==textCache.__band){textCache.__band=g;root.style.setProperty('--dayband',g);}
- for(const [id,h,lab] of [['riseMark',d.rise,'日出 '],['setMark',d.set,'日落 ']]){const m=$(id);if(d.polar){m.style.opacity=0;continue;}m.style.opacity=1;m.style.left=(h/24*100).toFixed(2)+'%';const t=lab+hm(h);if(m.firstChild.textContent!==t)m.firstChild.textContent=t;}
+ for(const [id,h,lab] of [['riseMark',d.rise,L('日出 ','Rise ')],['setMark',d.set,L('日落 ','Set ')]]){const m=$(id);if(d.polar){m.style.opacity=0;continue;}m.style.opacity=1;m.style.left=(h/24*100).toFixed(2)+'%';const t=lab+hm(h);if(m.firstChild.textContent!==t)m.firstChild.textContent=t;}
  updateClocks();
  // selected / hovered place: its capital right now
  const cc=byName.get(state.hover||state.selected),live=$('capLive');
  if(cc&&cc.capital[0]){const cap=cc.capital[0],C=solarAt(cap.lon,cap.lat),day=C.elevation>-.8;
-  const html=`<span>${cap.zh} · 当地太阳时</span><b>${hm(C.hour)}</b><i class="${day?'day':'night'}">${C.phase}</i>`+(C.day.polar?`<span>${C.day.polar==='day'?'极昼':'极夜'}</span>`:`<span>日出 <b>${hm(C.day.rise)}</b></span><span>日落 <b>${hm(C.day.set)}</b></span>`)+`<span>太阳高度 <b>${C.elevation.toFixed(0)}°</b></span>`;
+  const html=`<span>${capOf(cap)} · ${L('当地太阳时','solar time')}</span><b>${hm(C.hour)}</b><i class="${day?'day':'night'}">${phaseName(C.phase)}</i>`+(C.day.polar?`<span>${C.day.polar==='day'?L('极昼','Polar day'):L('极夜','Polar night')}</span>`:`<span>${L('日出','Sunrise')} <b>${hm(C.day.rise)}</b></span><span>${L('日落','Sunset')} <b>${hm(C.day.set)}</b></span>`)+`<span>${L('太阳高度','Sun height')} <b>${C.elevation.toFixed(0)}°</b></span>`;
   if(textCache.__live!==html){textCache.__live=html;live.innerHTML=html;}live.hidden=false;}else live.hidden=true;
 }
 
 /* ── world clock: civil time from the system time-zone database (DST handled by the browser) ── */
 const CLOCKS=[['北京','Beijing','Asia/Shanghai',116.40,39.90,'China'],['纽约','New York','America/New_York',-74.01,40.71,'United States of America'],['伦敦','London','Europe/London',-0.13,51.51,'United Kingdom'],['洛杉矶','Los Angeles','America/Los_Angeles',-118.24,34.05,'United States of America'],['德黑兰','Tehran','Asia/Tehran',51.39,35.69,'Iran']];
 const clockFmt={};function fmtFor(tz){if(!clockFmt[tz]){try{clockFmt[tz]={t:new Intl.DateTimeFormat('en-GB',{timeZone:tz,hour:'2-digit',minute:'2-digit',hour12:false}),d:new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit'}),o:(()=>{try{return new Intl.DateTimeFormat('en-US',{timeZone:tz,timeZoneName:'shortOffset'});}catch{return null;}})()};}catch{clockFmt[tz]=null;}}return clockFmt[tz];}
-function buildClocks(){const nav=$('worldClock');const head=el('span','wc-title');head.append(el('b',null,'时区时间'),'夏令时自动 · 点城市前往');nav.append(head);
- for(const [zh,en,tz,lon,lat,country] of CLOCKS){const b=el('button','wc-city');b.type='button';b.title=zh+' '+en+' · '+tz+' · 点击前往';
-  const name=el('span','wc-name');name.append(el('i'),zh);const t=el('span','wc-time');b.append(name,t);
+function buildClocks(){const nav=$('worldClock');const head=el('span','wc-title');head.append(el('b',null,L('时区时间','World clock')),L('夏令时自动 · 点城市前往','Click a city to go'));nav.append(head);
+ for(const [zh,en,tz,lon,lat,country] of CLOCKS){const b=el('button','wc-city');b.type='button';b.title=L(zh,en)+' · '+tz+L(' · 点击前往',' · click to go there');
+  const name=el('span','wc-name');name.append(el('i'),L(zh,en));const t=el('span','wc-time');b.append(name,t);
   b.onclick=()=>{const c=byName.get(country);if(c){state.hover=null;showCountry(c,{pin:true});}flyTo(lon,lat,Math.max(fz(2.2),state.zoom),900);};nav.append(b);}}
 function updateClocks(){const now=solarTime(),nav=$('worldClock');if(!nav.children.length)buildClocks();nav.classList.toggle('preview',!!state.solarOffset);
  const ref=fmtFor('Asia/Shanghai')?.d.format(now);
  CLOCKS.forEach(([zh,en,tz,lon,lat],i)=>{const f=fmtFor(tz),node=nav.children[i+1];if(!f||!node)return;
   const time=f.t.format(now),date=f.d.format(now),off=f.o?(f.o.formatToParts(now).find(p=>p.type==='timeZoneName')?.value||'').replace('GMT','UTC'):'';
-  const rel=date===ref?'':date>ref?'+1天':'−1天',day=solarAt(lon,lat).elevation>-.8;
+  const rel=date===ref?'':date>ref?L('+1天','+1 day'):L('−1天','−1 day'),day=solarAt(lon,lat).elevation>-.8;
   const key=time+off+rel+day;if(node.dataset.k===key)return;node.dataset.k=key;
   node.firstChild.firstChild.className=day?'':'night';
   const t=node.lastChild;t.replaceChildren(time);const sm=el('small',null,off||tz);if(rel)sm.append(' · ',el('em',null,rel));t.append(sm);
-  node.setAttribute('aria-label',zh+' '+time+(rel?'（相对北京'+rel+'）':'')+' '+(off||tz)+(day?' 白天':' 夜间'));});}
+  node.setAttribute('aria-label',L(zh,en)+' '+time+(rel?L('（相对北京'+rel+'）',' ('+rel+' from Beijing)'):'')+' '+(off||tz)+(day?L(' 白天',' daytime'):L(' 夜间',' night-time')));});}
 const textCache={};function setText(id,t){if(textCache[id]!==t){textCache[id]=t;$(id).textContent=t;}}
 
 /* ── frame ── */
@@ -434,7 +454,7 @@ function tick(time){state.frame=0;const dt=Math.min(32,time-(state.last||time-16
 function formatCoord(lon,lat){return Math.abs(lat).toFixed(2)+'°'+(lat>=0?'N':'S')+'  '+Math.abs(lon).toFixed(2)+'°'+(lon>=0?'E':'W');}
 function updateReadout(){
  {const pr=state.probe||{lon:norm(-deg(state.yaw)),lat:deg(state.pitch)};setText('coordinates',formatCoord(pr.lon,pr.lat));}
- setText('viewScale',(state.viewMode==='flat'?'等积平面 Equal Earth':'三维地球 Globe')+' · '+state.zoom.toFixed(1)+'×');
+ setText('viewScale',viewName(state.viewMode)+' · '+state.zoom.toFixed(1)+'×');
  const pxPerKm=state.viewMode==='flat'?flatScale()*.8616/6371:view.r*state.zoom/6371;
  const target=72/pxPerKm,steps=[50,100,200,250,500,1000,2000,2500,5000],s=steps.reduce((a,b)=>Math.abs(b-target)<Math.abs(a-target)?b:a);
  setText('scaleText',s.toLocaleString('en-US')+' km');$('scaleBar').style.width=Math.round(s*pxPerKm)+'px';
@@ -455,7 +475,7 @@ function drawLabels(){
  const hit=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
  const inside=(x,y)=>x>4&&x<view.w-4&&y>4&&y<view.h-4&&(globe?Math.hypot(x-view.cx,y-view.cy)<R:!!invert(x,y));
  const free=box=>!blocked.some(b=>hit(box,b))&&!boxes.some(b=>hit(box,b))&&inside(box.left,box.top)&&inside(box.right,box.top)&&inside(box.left,box.bottom)&&inside(box.right,box.bottom);
- function measure(zh,en,size,weight){ctx.font=weight+' '+size+'px '+FONT;const a=ctx.measureText(zh).width;let b=0;if(en){ctx.font='500 '+Math.round(size*.62)+'px '+LATIN;b=ctx.measureText(en).width+en.length*.6;}return {a,b,w:Math.max(a,b)};}
+ function measure(zh,en,size,weight,spacing=0){ctx.font=weight+' '+size+'px '+FONT;const a=ctx.measureText(zh).width+zh.length*spacing;let b=0;if(en){ctx.font='500 '+Math.round(size*.62)+'px '+LATIN;b=ctx.measureText(en).width+en.length*.6;}return {a,b,w:Math.max(a,b)};}
  function paint(zh,en,x,y,size,weight,color,enColor,align='center',spacing=0,halo=P.halo){
   ctx.textAlign=align;ctx.textBaseline='alphabetic';ctx.lineJoin='round';ctx.strokeStyle=halo;
   ctx.font=weight+' '+size+'px '+FONT;if('letterSpacing' in ctx)ctx.letterSpacing=spacing+'px';ctx.lineWidth=Math.max(2.6,size*.22);ctx.strokeText(zh,x,y);ctx.fillStyle=color;ctx.fillText(zh,x,y);
@@ -464,9 +484,11 @@ function drawLabels(){
  }
  // anchored label at a point, centred
  function text(zh,en,lon,lat,{size=12,weight=600,color=P.country,enColor,country=null,spacing=0,dy=0,alt=false,avoid=null,halo=P.halo}={}){
-  const p=project(lon,lat);if(p.z<.18)return false;const m=measure(zh,en,size,weight);const h=size+(en?Math.round(size*.62)+4:0);
+  if(isEn()){if(!en)return false;zh=en;en='';spacing=Math.min(spacing,2);}
+  const p=project(lon,lat);if(p.z<.18)return false;const m=measure(zh,en,size,weight,spacing);const h=size+(en?Math.round(size*.62)+4:0);
   let tries=alt?[[0,dy],[0,dy-h-4],[0,dy+h*.7],[m.w*.6+6,dy],[-m.w*.6-6,dy],[0,dy-h*1.9]]:[[0,dy]];
-  if(alt&&avoid&&avoid.right-avoid.left<m.w*1.2){const cy=(avoid.top+avoid.bottom)/2-p.y+size*.35;tries=[[avoid.right-p.x+m.w/2+10,cy],[avoid.left-p.x-m.w/2-10,cy],[avoid.left-p.x+(avoid.right-avoid.left)/2,avoid.bottom-p.y+size+6],...tries];}
+  if(alt&&avoid&&avoid.right-avoid.left<m.w*1.2){const cy=(avoid.top+avoid.bottom)/2-p.y+size*.35;const mid=(avoid.left+avoid.right)/2-p.x; // right, below, above, then left, so an island's name stays off the neighbouring mainland
+   tries=[[avoid.right-p.x+m.w/2+10,cy],[mid,avoid.bottom-p.y+size+6],[mid,avoid.top-p.y-h+size*.6],[avoid.left-p.x-m.w/2-10,cy],...tries];}
   for(const [ox,oy] of tries){const box={left:p.x+ox-m.w/2-3,right:p.x+ox+m.w/2+3,top:p.y-size*.86+oy-2,bottom:p.y-size*.86+oy+h+3};
    if(!free(box))continue;box.country=country;boxes.push(box);paint(zh,en,p.x+ox,p.y+oy,size,weight,color,enColor,'center',spacing,halo);return true;}
   return false;
@@ -478,11 +500,11 @@ function drawLabels(){
  if(state.layers.capitals)for(const c of countryOrder){const active=activeSet.has(c);if(!active&&Z<1.35)continue;
   for(const cap of c.capital){const p=project(cap.lon,cap.lat);if(p.z<.15||!inside(p.x,p.y))continue;if(blocked.some(b=>p.x>b.left&&p.x<b.right&&p.y>b.top&&p.y<b.bottom))continue;
    const r=active?4:2.6;dots.push({c,cap,p,r,active});boxes.push({left:p.x-r-1,right:p.x+r+1,top:p.y-r-1,bottom:p.y+r+1,country:c.name});}}
- function capLabel(d){const size=d.active?13:11,weight=d.active?600:500,m=measure(d.cap.zh,d.active?d.cap.en:'',size,weight),h=size+(d.active?12:0),g=d.r+4;
-  const cands=[[d.p.x+g,d.p.y+size*.36,'left'],[d.p.x-g,d.p.y+size*.36,'right'],[d.p.x,d.p.y-g-(d.active?13:1),'center'],[d.p.x,d.p.y+g+size,'center']];
+ function capLabel(d){const main=capOf(d.cap),sub=!isEn()&&d.active?d.cap.en:'';const size=d.active?13:11,weight=d.active?600:500,m=measure(main,sub,size,weight),h=size+(sub?12:0),g=d.r+4;
+  const cands=[[d.p.x+g,d.p.y+size*.36,'left'],[d.p.x-g,d.p.y+size*.36,'right'],[d.p.x,d.p.y-g-(sub?13:1),'center'],[d.p.x,d.p.y+g+size,'center']];
   for(const [x,y,al] of cands){const l=al==='left'?x:al==='right'?x-m.w:x-m.w/2;const box={left:l-2,right:l+m.w+2,top:y-size*.9,bottom:y-size*.9+h+2};if(free(box)){boxes.push(box);
-   ctx.textAlign=al;ctx.lineJoin='round';ctx.strokeStyle=P.halo;ctx.font=weight+' '+size+'px '+FONT;ctx.lineWidth=3;ctx.strokeText(d.cap.zh,x,y);ctx.fillStyle=P.capital;ctx.fillText(d.cap.zh,x,y);
-   if(d.active&&d.cap.en){ctx.font='500 10px '+LATIN;ctx.lineWidth=2.4;ctx.strokeText(d.cap.en,x,y+12);ctx.fillStyle=P.en;ctx.fillText(d.cap.en,x,y+12);}return true;}}return false;}
+   ctx.textAlign=al;ctx.lineJoin='round';ctx.strokeStyle=P.halo;ctx.font=weight+' '+size+'px '+FONT;ctx.lineWidth=3;ctx.strokeText(main,x,y);ctx.fillStyle=P.capital;ctx.fillText(main,x,y);
+   if(sub){ctx.font='500 10px '+LATIN;ctx.lineWidth=2.4;ctx.strokeText(sub,x,y+12);ctx.fillStyle=P.en;ctx.fillText(sub,x,y+12);}return true;}}return false;}
  if(state.layers.solar)for(const b of drawSolar(P,free))boxes.push(b);
  // 1. active countries and their capitals first (selected object has priority)
  if(state.layers.countries)for(const c of [hover,selected,...activeSet]){if(!c||c._done)continue;c._done=true;text(c.zh,c.en,...c.anchor,{size:c===hover||c===selected?20:16,weight:700,color:P.countryActive,country:c.name,spacing:1,alt:true,avoid:c.area<30?screenBox(c):null});}
@@ -493,12 +515,12 @@ function drawLabels(){
  // 3. countries by size with progressive density
  if(state.layers.countries)for(const c of countryOrder){if(activeSet.has(c))continue;
   if(Z<1.5&&c.area<26)continue;if(Z<2.2&&c.area<4)continue;if(Z<3.2&&c.area<.6)continue;
-  const big=c.area>450;text(c.zh,(big&&Z>1.15)||Z>1.9?c.en:'',...c.anchor,{size:big?15:c.area>60?13:12,weight:500,country:c.name});}
+  const big=c.area>450;text(c.zh,isEn()||(big&&Z>1.15)||Z>1.9?c.en:'',...c.anchor,{size:big?15:c.area>60?13:12,weight:500,country:c.name});}
  // 4. other capitals
  if(Z>1.6)for(const d of dots)if(!d.active)capLabel(d);
  // 5. geography at close range
- if(state.layers.geography&&Z>1.55)for(const [kind,items] of Object.entries(window.GEOGRAPHY_LABELS||{})){if(kind==='continents')continue;const landish=kind==='landforms'||kind==='peninsulas',sea=kind==='waters'||kind==='straits'||kind==='bays';for(const [name,lon,lat] of items)text(name,'',lon,lat,{size:11,weight:500,color:landish?P.land:sea?P.water:P.inland,spacing:landish?2:1,halo:sea?P.oceanHalo:P.halo});}
- if(state.layers.geography&&Z<=1.55&&state.layers.countries===false)for(const [name,lon,lat] of (window.GEOGRAPHY_LABELS?.continents||[]))text(name,'',lon,lat,{size:14,weight:600,spacing:4});
+ if(state.layers.geography&&Z>1.55)for(const [kind,items] of Object.entries(window.GEOGRAPHY_LABELS||{})){if(kind==='continents')continue;const landish=kind==='landforms'||kind==='peninsulas',sea=kind==='waters'||kind==='straits'||kind==='bays';for(const [zh,en,lon,lat] of items)text(zh,isEn()?en:'',lon,lat,{size:11,weight:500,color:landish?P.land:sea?P.water:P.inland,spacing:landish?2:1,halo:sea?P.oceanHalo:P.halo});}
+ if(state.layers.geography&&Z<=1.55&&state.layers.countries===false)for(const [zh,en,lon,lat] of (window.GEOGRAPHY_LABELS?.continents||[]))text(zh,isEn()?en:'',lon,lat,{size:14,weight:600,spacing:4});
  // 6. reference lines
  if(state.layers.graticule){const lon=globe?norm(-deg(state.yaw)-38/state.zoom):norm(-deg(state.yaw)-(view.w*.28)/flatScale()*57.3*.9);
   for(const [lat,zh,en] of [[0,'赤道','Equator'],[23.4366,'北回归线','Tropic of Cancer'],[-23.4366,'南回归线','Tropic of Capricorn'],[66.56,'北极圈','Arctic Circle'],[-66.56,'南极圈','Antarctic Circle']])text(zh,en,lon,lat,{size:10,weight:500,color:P.ref,enColor:P.ref,dy:-4,halo:P.oceanHalo});}
@@ -530,9 +552,9 @@ function drawSolar(P,free=()=>true){
   ctx.beginPath();seg.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
   ctx.strokeStyle=colors[kind];ctx.shadowColor=colors[kind];ctx.shadowBlur=night?10:6;ctx.lineWidth=night?1.8:1.6;ctx.setLineDash([]);ctx.stroke();ctx.shadowBlur=0;}
  // labels near the middle of the longest visible segment of each line
- const label=(txt,en,kind)=>{const seg=segs[kind].sort((a,b)=>b.length-a.length)[0];if(!seg||seg.length<12)return;ctx.font='600 11px '+FONT;const lw=ctx.measureText(txt+' '+en).width;let x,y;
+ const label=(zh,en,kind)=>{const txt=L(zh,en);const seg=segs[kind].sort((a,b)=>b.length-a.length)[0];if(!seg||seg.length<12)return;ctx.font='600 11px '+FONT;const lw=ctx.measureText(txt).width;let x,y;
   for(const f of [.5,.42,.58,.34,.66,.26,.74,.18,.82]){const q=seg[Math.floor(seg.length*f)];if(free({left:q[0]-lw/2-3,right:q[0]+lw/2+3,top:q[1]-21,bottom:q[1]-3})){[x,y]=q;break;}}if(x===undefined)return;
-  ctx.font='600 11px '+FONT;ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle=night?'rgba(2,6,14,.8)':'rgba(255,255,255,.92)';ctx.strokeText(txt+' '+en,x,y-8);ctx.fillStyle=colors[kind];ctx.fillText(txt+' '+en,x,y-8);const w=ctx.measureText(txt+' '+en).width;out.push({left:x-w/2-3,right:x+w/2+3,top:y-21,bottom:y-3});};
+  ctx.font='600 11px '+FONT;ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle=night?'rgba(2,6,14,.8)':'rgba(255,255,255,.92)';ctx.strokeText(txt,x,y-8);ctx.fillStyle=colors[kind];ctx.fillText(txt,x,y-8);const w=ctx.measureText(txt).width;out.push({left:x-w/2-3,right:x+w/2+3,top:y-21,bottom:y-3});};
  label('晨线','Dawn','dawn');label('昏线','Dusk','dusk');
  // subsolar point
  const sp=project(sun.lon,sun.lat);
@@ -540,7 +562,7 @@ function drawSolar(P,free=()=>true){
   const g=ctx.createRadialGradient(0,0,0,0,0,26);g.addColorStop(0,'rgba(255,214,110,.9)');g.addColorStop(1,'rgba(255,190,70,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,26,0,7);ctx.fill();
   ctx.strokeStyle='rgba(255,170,40,.95)';ctx.lineWidth=1.6;for(let k=0;k<8;k++){const a=k*Math.PI/4;ctx.beginPath();ctx.moveTo(Math.cos(a)*10,Math.sin(a)*10);ctx.lineTo(Math.cos(a)*15,Math.sin(a)*15);ctx.stroke();}
   ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,0,6.5,0,7);ctx.fill();ctx.fillStyle='#ffb02e';ctx.beginPath();ctx.arc(0,0,4.5,0,7);ctx.fill();ctx.restore();
-  ctx.font='600 11px '+FONT;ctx.textAlign='left';ctx.lineWidth=3;ctx.strokeStyle=night?'rgba(2,6,14,.8)':'rgba(255,255,255,.92)';const lt='太阳直射点 '+Math.abs(sun.lat).toFixed(1)+'°'+(sun.lat>=0?'N':'S');const ltw=ctx.measureText(lt).width;if(free({left:sp.x+16,right:sp.x+20+ltw,top:sp.y-9,bottom:sp.y+8})){ctx.strokeText(lt,sp.x+18,sp.y+4);ctx.fillStyle=night?'#ffd58c':'#9a5a00';ctx.fillText(lt,sp.x+18,sp.y+4);}out.push({left:sp.x-16,right:sp.x+22+ctx.measureText(lt).width,top:sp.y-16,bottom:sp.y+16});}
+  ctx.font='600 11px '+FONT;ctx.textAlign='left';ctx.lineWidth=3;ctx.strokeStyle=night?'rgba(2,6,14,.8)':'rgba(255,255,255,.92)';const lt=L('太阳直射点 ','Sun overhead ')+Math.abs(sun.lat).toFixed(1)+'°'+(sun.lat>=0?'N':'S');const ltw=ctx.measureText(lt).width;if(free({left:sp.x+16,right:sp.x+20+ltw,top:sp.y-9,bottom:sp.y+8})){ctx.strokeText(lt,sp.x+18,sp.y+4);ctx.fillStyle=night?'#ffd58c':'#9a5a00';ctx.fillText(lt,sp.x+18,sp.y+4);}out.push({left:sp.x-16,right:sp.x+22+ctx.measureText(lt).width,top:sp.y-16,bottom:sp.y+16});}
  // live probe: reticle + great-circle arc toward the sun (its length is 90° minus the sun's elevation)
  const pr=state.probe;
  if(pr&&pr.src==='cursor'){const p=project(pr.lon,pr.lat);if(p.z>0){
@@ -570,31 +592,31 @@ function drawMeasure(P){
 }
 
 /* ── inspector ── */
-function locationFor(c){const known={China:['东亚','East Asia'],Japan:['东亚','East Asia'],Taiwan:['东亚 · 中国东南沿海','East Asia · SE coast of China'],India:['南亚','South Asia'],Yemen:['阿拉伯半岛','Arabian Peninsula'],France:['西欧及海外地区','Western Europe & overseas'],Brazil:['南美洲','South America'],Australia:['大洋洲','Oceania'],Russia:['欧亚大陆','Eurasia']};if(known[c.name])return known[c.name];const [lon,lat]=c.anchor;if(lat< -60)return ['南极洲','Antarctica'];return [(lat>=0?'北半球':'南半球')+' · '+(lon>=0?'东半球':'西半球'),(lat>=0?'Northern':'Southern')+' & '+(lon>=0?'Eastern':'Western')+' hemispheres'];}
+function locationFor(c){return L(c.m.regionZh,c.m.regionEn);}
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
 let shown=null;
 function renderInspector(c,mode){
  const insp=$('inspector');
- if(!c){insp.classList.add('empty');insp.classList.remove('is-hover');$('inspEmpty').hidden=false;$('inspState').replaceChildren('探索 ',el('small',null,'Explore'));shown=null;layoutDirty=true;requestDraw();return;}
+ if(!c){insp.classList.add('empty');insp.classList.remove('is-hover');$('inspEmpty').hidden=false;setText('inspState',L('探索','Explore'));shown=null;layoutDirty=true;requestDraw();return;}
  const was=insp.classList.contains('empty');insp.classList.remove('empty');$('inspEmpty').hidden=true;if(was)layoutDirty=true;
  insp.classList.toggle('is-hover',mode==='hover');
- $('inspState').replaceChildren(mode==='hover'?'悬停预览 ':'已选定 ',el('small',null,mode==='hover'?'Hover':'Pinned'));
+ setText('inspState',mode==='hover'?L('悬停预览','Preview'):L('已选定','Pinned'));
  if(shown===c.name)return;shown=c.name;
  insp.classList.remove('swap');void insp.offsetWidth;if(!reduce)insp.classList.add('swap');
  // every field is rewritten so nothing from the previous place survives
- $('panelFlag').textContent=c.flag;$('panelName').textContent=c.zh;$('panelEnglish').textContent=c.en;
- const kind=c.m.entityTypeZh||c.p.entityTypeZh||'国家';
- $('entityKind').replaceChildren(kind+' ',el('small',null,kind==='省级行政单位'?'Province-level administrative unit':'Geographic profile'));
- const lz=c.m.capitalLabelZh||c.p.capitalLabelZh||'首都',le=c.m.capitalLabelEn||c.p.capitalLabelEn||'Capital';
- $('capitalLabel').replaceChildren(lz+' ',el('small',null,le));
- const cv=$('capitalValue');cv.replaceChildren();
- if(c.capital.length)for(const cap of c.capital){const line=el('div');line.append(cap.zh);if(cap.roleZh)line.append(el('span','role',cap.roleZh));line.append(el('small',null,cap.en||''));cv.append(line);}else cv.textContent='不适用 / Not applicable';
- const sov=c.p.sovereignZh||c.m.sovereignZh;$('sovereignRow').hidden=!sov;$('sovereignValue').replaceChildren();if(sov)$('sovereignValue').append(sov,el('small',null,c.parent==='China'?'China':''));
- const loc=locationFor(c);$('locationValue').replaceChildren(loc[0],el('small',null,loc[1]));
- $('capitalCoordinates').textContent=c.capital.length?formatCoord(c.capital[0].lon,c.capital[0].lat):'不适用';
- $('panelCopy').textContent=copy[c.name]||'在地球上观察'+c.zh+'的海陆位置与周边地形。放大可查看首都与地理标注，点击邻近地区可继续探索。';
- const note=c.m.statusNoteZh||'';$('panelNote').textContent=note;$('panelNote').hidden=!note;
- $('mapA11yStatus').textContent=(mode==='hover'?'指向 ':'已选择 ')+c.zh+'，'+lz+(c.capital[0]?' '+c.capital[0].zh:'');
+ // The Chinese version keeps the English name underneath as a reference; the English version shows English only.
+ const sub=t=>!isEn()&&t?[el('small',null,t)]:[];
+ $('panelFlag').textContent=c.flag;$('panelName').textContent=nameOf(c);$('panelEnglish').textContent=isEn()?'':c.en;$('panelName').classList.toggle('long',nameOf(c).length>(isEn()?14:8));
+ $('entityKind').textContent=L(c.m.entityTypeZh||'国家',c.m.entityTypeEn||'Country');
+ const label=capitalLabelOf(c);$('capitalLabel').textContent=label;
+ const cv=$('capitalValue');cv.replaceChildren();cv.classList.toggle('multi',c.capital.length>1);
+ if(c.capital.length)for(const cap of c.capital){const line=el('div');line.append(capOf(cap));if(cap.roleZh)line.append(el('span','role',L(cap.roleZh,cap.roleEn)));line.append(...sub(cap.en));cv.append(line);}else cv.textContent=L('不适用','Not applicable');
+ const sov=c.p.sovereignZh?L(c.p.sovereignZh,c.p.sovereignEn):c.m.sovereignZh?L(c.m.sovereignZh,c.m.sovereignEn):'';$('sovereignRow').hidden=!sov;$('sovereignValue').textContent=sov;
+ $('locationValue').textContent=locationFor(c);
+ $('capitalCoordinates').textContent=c.capital.length?formatCoord(c.capital[0].lon,c.capital[0].lat):L('不适用','Not applicable');
+ $('panelCopy').textContent=L(copy[c.name]||c.zh+' · '+c.m.regionZh+'。放大可查看首都与地理标注，点击邻近地区可继续探索。',copyEn[c.name]||c.en+' · '+c.m.regionEn+'. Zoom in for the capital and physical features, or click a neighbour to keep exploring.');
+ const note=L(c.m.statusNoteZh||'',c.m.statusNoteEn||'');$('panelNote').textContent=note;$('panelNote').hidden=!note;
+ $('mapA11yStatus').textContent=(mode==='hover'?L('指向 ','Pointing at '):L('已选择 ','Selected '))+nameOf(c)+L('，',', ')+label+(c.capital[0]?' '+capOf(c.capital[0]):'');
 }
 function showCountry(c,{pin=true}={}){if(!c)return;if(pin){state.selected=c.name;if(recent[0]!==c.name){recent.unshift(c.name);recent.length=Math.min(recent.length,6);}}renderInspector(c,pin?'pinned':'hover');requestDraw();}
 function setHover(c){const name=c?c.name:null;if(name===state.hover)return;state.hover=name;
@@ -622,9 +644,9 @@ function addMeasurePoint(point){if(state.measurePoints.length===2)state.measureP
 function updateMeasureChip(){const chip=$('measureStatus');chip.replaceChildren();
  if(!state.measure&&!state.measurePoints.length){chip.hidden=true;return;}chip.hidden=false;
  const pts=state.measurePoints;
- if(pts.length<2)chip.append(el('span',null,pts.length?'已标记起点 A，点击地图放置终点 B':'测距：点击地图放置起点 A'));
- else{const km=gcDistance(...pts);chip.append(el('span',null,'大圆距离'),el('b',null,Math.round(km).toLocaleString('en-US')+' km'),el('span',null,'≈ '+Math.round(km*.621371).toLocaleString('en-US')+' mi'));}
- const clear=el('button',null,pts.length?'清除':'退出');clear.type='button';clear.onclick=()=>{if(pts.length){state.measurePoints=[];updateMeasureChip();requestDraw();}else setMeasure(false);};chip.append(clear);
+ if(pts.length<2)chip.append(el('span',null,pts.length?L('已标记起点 A，点击地图放置终点 B','Start A is set. Click the map to place end B'):L('测距：点击地图放置起点 A','Measure: click the map to place start A')));
+ else{const km=gcDistance(...pts);chip.append(el('span',null,L('大圆距离','Great-circle distance')),el('b',null,Math.round(km).toLocaleString('en-US')+' km'),el('span',null,'≈ '+Math.round(km*.621371).toLocaleString('en-US')+' mi'));}
+ const clear=el('button',null,pts.length?L('清除','Clear'):L('退出','Exit'));clear.type='button';clear.onclick=()=>{if(pts.length){state.measurePoints=[];updateMeasureChip();requestDraw();}else setMeasure(false);};chip.append(clear);
 }
 function setMeasure(on){state.measure=on;if(!on)state.measurePoints=[];$('measureButton').setAttribute('aria-pressed',String(on));canvas.classList.toggle('measuring',on);updateMeasureChip();requestDraw();}
 
@@ -670,23 +692,25 @@ function zoomBy(f){stop();state.targetZoom=clamp(state.targetZoom*f,minZ(),maxZ(
 
 /* ── chrome: theme, projection ── */
 function snapshotFade(){if(reduce||!state.ready)return;draw();const f=fadeCanvas.getContext('2d');f.setTransform(1,0,0,1,0,0);f.clearRect(0,0,fadeCanvas.width,fadeCanvas.height);f.drawImage(canvas,0,0);f.drawImage(labelCanvas,0,0);fadeCanvas.className='on';requestAnimationFrame(()=>requestAnimationFrame(()=>{fadeCanvas.className='out';}));}
+const themeName=t=>t==='night-flight'?L('太空实景','Space'):L('立体沙盘','Relief'),viewName=v=>v==='flat'?L('等积平面','Equal Earth map'):L('三维地球','3D globe');
 function applyChrome(){
  root.dataset.theme=state.theme;root.dataset.view=state.viewMode;root.dataset.style=styleOf();
  for(const b of document.querySelectorAll('[data-theme-set]'))b.setAttribute('aria-pressed',String(b.dataset.themeSet===state.theme));
  for(const b of document.querySelectorAll('[data-view-set]'))b.setAttribute('aria-pressed',String(b.dataset.viewSet===state.viewMode));
- const n=state.theme==='night-flight';$('themeMobile').querySelector('use').setAttribute('href',n?'#i-sun':'#i-moon');$('themeMobile').setAttribute('aria-label',n?'切换到观测站':'切换到夜航');
- $('viewMobile').querySelector('use').setAttribute('href',state.viewMode==='flat'?'#i-globe':'#i-map');$('viewMobile').setAttribute('aria-label',state.viewMode==='flat'?'切换到三维地球':'切换到等积平面');
- document.title=(n?'太空实景':'立体沙盘')+' · 地球视野';$('comboTheme').textContent=n?'太空实景 Space':'立体沙盘 Relief';$('comboView').textContent=state.viewMode==='flat'?'等积平面 Equal Earth':'三维地球 Globe';
+ const n=state.theme==='night-flight';$('themeMobile').querySelector('use').setAttribute('href',n?'#i-sun':'#i-moon');$('themeMobile').setAttribute('aria-label',n?L('切换到立体沙盘','Switch to Relief'):L('切换到太空实景','Switch to Space'));
+ $('viewMobile').querySelector('use').setAttribute('href',state.viewMode==='flat'?'#i-globe':'#i-map');$('viewMobile').setAttribute('aria-label',state.viewMode==='flat'?L('切换到三维地球','Switch to globe'):L('切换到等积平面','Switch to flat map'));
+ const look=themeName(state.theme),projection=viewName(state.viewMode);document.title=look+' · '+L('地球视野','Earth Vision');$('comboTheme').textContent=look;$('comboView').textContent=projection;
+ const lb=$('langButton'),other=L('Switch to English','切换到中文');lb.textContent=L('EN','中文');lb.lang=L('en','zh-CN');lb.title=other;lb.setAttribute('aria-label',other);
  try{const u=new URL(location.href);u.searchParams.set('theme',state.theme);u.searchParams.set('view',state.viewMode);window.history.replaceState(null,'',u);}catch{}
 }
-function setTheme(t){if(t===state.theme)return;snapshotFade();state.theme=t;applyChrome();persist();lastMask='';requestDraw();toast(t==='night-flight'?'太空实景 · Space':'立体沙盘 · Relief');}
+function setTheme(t){if(t===state.theme)return;snapshotFade();state.theme=t;applyChrome();persist();lastMask='';requestDraw();toast(themeName(t));}
 function setViewMode(mode){if(mode===state.viewMode)return;snapshotFade();stop();
  // keep the centre and the on-screen scale (px per radian at the centre)
  const before=state.viewMode==='flat'?flatScale()*.8616:view.r*state.zoom;
  state.viewMode=mode;applyChrome();layout(true);
  if(mode==='flat'){state.zoom=state.targetZoom=clamp(before/(flatBase()*.8616),1,maxZ());}
  else{state.zoom=state.targetZoom=clamp(before/view.r,.72,5);}
- state.pitch=constrainPitch(state.pitch);persist();requestDraw();toast(mode==='flat'?'等积平面 · Equal Earth':'三维地球 · Globe');}
+ state.pitch=constrainPitch(state.pitch);persist();requestDraw();toast(viewName(mode));}
 document.querySelectorAll('[data-theme-set]').forEach(b=>b.onclick=()=>setTheme(b.dataset.themeSet));
 document.querySelectorAll('[data-view-set]').forEach(b=>b.onclick=()=>setViewMode(b.dataset.viewSet));
 $('themeMobile').onclick=()=>setTheme(state.theme==='night-flight'?'atlas':'night-flight');
@@ -707,24 +731,24 @@ $('sheetToggle').onclick=()=>{const i=$('inspector');i.classList.toggle('collaps
 window.addEventListener('earthvision:focus',e=>{const c=byName.get(e.detail.name);if(e.detail.capital&&c){state.hover=null;showCountry(c,{pin:true});const cap=c.capital[e.detail.capitalIndex||0]||c.capital[0];flyTo(cap.lon,cap.lat,Math.max(fz(2.4),state.zoom));}else focusCountry(c);});
 let popMode=null;
 function closePopover(){$('popover').hidden=true;popMode=null;['layersButton','placesButton','aboutButton','viewPicker'].forEach(id=>$(id).setAttribute('aria-expanded','false'));requestDraw();}
-function openPopover(mode,title,en,content){if(popMode===mode){closePopover();return;}closePopover();popMode=mode;$('popTitle').replaceChildren(title,el('small',null,en));$('popContent').replaceChildren(...content);$('popover').hidden=false;const btn={layers:'layersButton',places:'placesButton',about:'aboutButton',view:'viewPicker'}[mode];$(btn).setAttribute('aria-expanded','true');
+function openPopover(mode,title,content){if(popMode===mode){closePopover();return;}closePopover();popMode=mode;$('popTitle').textContent=title;$('popContent').replaceChildren(...content);$('popover').hidden=false;const btn={layers:'layersButton',places:'placesButton',about:'aboutButton',view:'viewPicker'}[mode];$(btn).setAttribute('aria-expanded','true');
  $('popover').classList.toggle('at-top',mode==='view');requestDraw();}
 $('closePopover').onclick=closePopover;
-function toggleRow(key,zh,en){const label=el('label','toggle'),t=el('span',null,zh),input=el('input');t.append(el('small',null,en));input.type='checkbox';input.checked=state.layers[key];input.setAttribute('role','switch');input.onchange=()=>{state.layers[key]=input.checked;persist();requestDraw();};label.append(t,input);return label;}
-$('layersButton').onclick=()=>openPopover('layers','图层与标注','Layers',[
- el('div','pop-sec','地图 Map'),toggleRow('solar','晨昏线 · 太阳直射点 · 指针读数','Terminator, subsolar point, live probe'),toggleRow('borders','国家边界','Country boundaries'),toggleRow('clouds','云层','Cloud cover · static imagery'),toggleRow('graticule','经纬网 · 赤道 · 回归线 · 极圈','Graticule & reference lines'),
- el('div','pop-sec','标注 Labels'),toggleRow('countries','国家与地区名称','Country & region names'),toggleRow('capitals','首都与行政中心','Capitals & admin centres'),toggleRow('oceans','大洋名称','Ocean names'),toggleRow('geography','海域 · 海峡 · 岛屿 · 地形 · 河湖','Seas, straits, islands, landforms'),
- el('p','pop-note','名称随缩放逐级补全，密集区域自动避让，选中对象优先显示。')]);
+function toggleRow(key,zh,en){const label=el('label','toggle'),t=el('span',null,L(zh,en)),input=el('input');input.type='checkbox';input.checked=state.layers[key];input.setAttribute('role','switch');input.onchange=()=>{state.layers[key]=input.checked;persist();requestDraw();};label.append(t,input);return label;}
+$('layersButton').onclick=()=>openPopover('layers',L('图层与标注','Layers & labels'),[
+ el('div','pop-sec',L('地图','Map')),toggleRow('solar','晨昏线 · 太阳直射点 · 指针读数','Day/night line, overhead sun, live readout'),toggleRow('borders','国家边界','Country boundaries'),toggleRow('clouds','云层','Clouds (static imagery)'),toggleRow('graticule','经纬网 · 赤道 · 回归线 · 极圈','Graticule & reference lines'),
+ el('div','pop-sec',L('标注','Labels')),toggleRow('countries','国家与地区名称','Country & region names'),toggleRow('capitals','首都与行政中心','Capitals & admin centres'),toggleRow('oceans','大洋名称','Ocean names'),toggleRow('geography','海域 · 海峡 · 岛屿 · 地形 · 河湖','Seas, straits, islands, landforms, rivers & lakes'),
+ el('p','pop-note',L('名称随缩放逐级补全，密集区域自动避让，选中对象优先显示。','More names appear as you zoom in. Crowded areas thin out on their own, and the selected place always comes first.'))]);
 const PLACES=[['中国及周边','China & neighbours',108,28,1.15],['东南亚','Southeast Asia',112,8,2.4],['欧洲','Europe',14,50,2.4],['中东','Middle East',48,27,2.6],['非洲','Africa',20,2,1.5],['北美洲','North America',-100,42,1.5],['南美洲','South America',-60,-18,1.5],['大洋洲','Oceania',140,-25,1.6],['北极','Arctic',0,88,1.1],['南极','Antarctica',0,-88,1.1],['日期变更线','Date line',180,10,1.4],['太平洋','Pacific Ocean',-165,5,1]];
-$('placesButton').onclick=()=>{const grid=el('div','places');for(const [zh,en,lon,lat,z] of PLACES){const b=el('button','place-btn');b.type='button';b.append(el('b',null,zh),el('small',null,en));b.onclick=()=>{closePopover();flyTo(lon,lat,fz(z));};grid.append(b);}
- const out=[grid];if(recent.length){out.push(el('div','pop-sec','最近 Recent'));const r=el('div','places');for(const n of recent){const c=byName.get(n);const b=el('button','place-btn');b.type='button';b.append(el('b',null,c.flag+' '+c.zh),el('small',null,c.en));b.onclick=()=>{closePopover();focusCountry(c);};r.append(b);}out.push(r);}
- openPopover('places','图集','Places',out);};
-$('aboutButton').onclick=()=>{const p=t=>{const e=el('p','pop-note');e.innerHTML=t;return e;};openPopover('about','来源与说明','About',[
- p('观测站与夜航是同一张地图的两种界面，切换时保留位置、选区、缩放与图层。平面模式使用 Equal Earth 等积投影。'),
- p('日照按本机时间计算太阳直射点，逐像素绘制晨昏线；黎明、日出、白天、日落、夜间均为近似，并非天文或气象预报。云层为静态影像。'),
- p('地表、夜景与云层：<a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener">Solar System Scope</a>（基于 NASA 影像，<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>）。概略边界：Natural Earth。'),
- p('台湾省按省级行政单位表示，台北为省级行政中心，与中国联动高亮。边界为概略数据，不用于测绘、导航或官方边界判断。测距按 6,371 km 球体近似。'),
- p('快捷键：<kbd>/</kbd> 搜索　<kbd>←↑↓→</kbd> 平移　<kbd>+</kbd><kbd>−</kbd> 缩放　<kbd>T</kbd> 主题　<kbd>G</kbd> 投影　<kbd>L</kbd> 图层　<kbd>M</kbd> 测距　<kbd>Esc</kbd> 关闭')]);};
+$('placesButton').onclick=()=>{const grid=el('div','places');for(const [zh,en,lon,lat,z] of PLACES){const b=el('button','place-btn');b.type='button';b.append(el('b',null,L(zh,en)));b.onclick=()=>{closePopover();flyTo(lon,lat,fz(z));};grid.append(b);}
+ const out=[grid];if(recent.length){out.push(el('div','pop-sec',L('最近','Recent')));const r=el('div','places');for(const n of recent){const c=byName.get(n);const b=el('button','place-btn');b.type='button';b.append(el('b',null,c.flag+' '+nameOf(c)));b.onclick=()=>{closePopover();focusCountry(c);};r.append(b);}out.push(r);}
+ openPopover('places',L('图集','Places'),out);};
+$('aboutButton').onclick=()=>{const p=t=>{const e=el('p','pop-note');e.innerHTML=t;return e;};openPopover('about',L('来源与说明','Sources & notes'),[
+ p(L('太空实景与立体沙盘是同一张地图的两种界面，切换时保留位置、选区、缩放与图层。平面模式使用 Equal Earth 等积投影。','Space and Relief are two looks of the same map; switching keeps your position, selection, zoom and layers. The flat map uses the equal-area Equal Earth projection.')),
+ p(L('日照按本机时间计算太阳直射点（已计入均时差），逐像素绘制晨昏线。当地太阳时以太阳位置为准，与时区时间不同；日出日落未计地形影响。云层为静态影像，不是实时天气。','Daylight is computed from your device clock, including the equation of time. Solar time follows the sun, so it differs from civil time; sunrise and sunset ignore terrain. Clouds are a static image, not live weather.')),
+ p(L('太空实景的地表、夜景与云层：','Space surface, night lights and clouds: ')+'<a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener">Solar System Scope</a>'+L('（基于 NASA 影像，',' (based on NASA imagery, ')+'<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>'+L('）。立体沙盘底图、地形起伏与概略边界：','). Relief base map, terrain shading and generalised borders: ')+'<a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a>'+L('。','.')),
+ p(L('台湾省按省级行政单位表示，台北为省级行政中心，与中国联动高亮。边界为概略数据，不用于测绘、导航或官方边界判断；部分小国和小岛未收录。测距按 6,371 km 球体近似。','Taiwan is shown as a province-level administrative unit with Taipei as its provincial administrative centre, highlighted together with China. Borders are generalised and not for surveying, navigation or official boundary decisions; some small countries and islands are not included. Distances assume a sphere of radius 6,371 km.')),
+ p(isEn()?'Shortcuts: <kbd>/</kbd> search　<kbd>←↑↓→</kbd> pan　<kbd>+</kbd><kbd>−</kbd> zoom　<kbd>T</kbd> theme　<kbd>G</kbd> projection　<kbd>L</kbd> layers　<kbd>M</kbd> measure　<kbd>Esc</kbd> close':'快捷键：<kbd>/</kbd> 搜索　<kbd>←↑↓→</kbd> 平移　<kbd>+</kbd><kbd>−</kbd> 缩放　<kbd>T</kbd> 主题　<kbd>G</kbd> 投影　<kbd>L</kbd> 图层　<kbd>M</kbd> 测距　<kbd>Esc</kbd> 关闭')]);};
 $('measureButton').onclick=()=>{closePopover();setMeasure(!state.measure);};
 /* daylight band: drag to preview the local solar time at the view centre */
 const solarRange=$('solarRange');let solarDragging=false;
@@ -737,11 +761,11 @@ solarRange.addEventListener('input',()=>{const real=(state.solar.hour-state.sola
 $('solarNow').onclick=()=>{state.solarOffset=0;updateSolar();requestDraw();};
 /* view picker: theme × projection as one 2×2 choice */
 $('viewPicker').onclick=()=>{const grid=el('div','combos');
- for(const [t,v,zh,en] of [['night-flight','globe','太空实景 · 地球','Space · Globe'],['night-flight','flat','太空实景 · 平面','Space · Equal Earth'],['atlas','globe','立体沙盘 · 地球','Relief · Globe'],['atlas','flat','立体沙盘 · 平面','Relief · Equal Earth']]){
+ for(const [t,v,zh,en] of [['night-flight','globe','太空实景 · 地球','Space · Globe'],['night-flight','flat','太空实景 · 平面','Space · Flat'],['atlas','globe','立体沙盘 · 地球','Relief · Globe'],['atlas','flat','立体沙盘 · 平面','Relief · Flat']]){
   const b=el('button','combo-tile');b.type='button';b.dataset.themeSet=t;b.dataset.viewSet=v;b.setAttribute('aria-pressed',String(state.theme===t&&state.viewMode===v));
-  const pv=el('span','pv');pv.append(el('i'));b.append(pv,el('b',null,zh),el('small',null,en));
+  const pv=el('span','pv');pv.append(el('i'));b.append(pv,el('b',null,L(zh,en)));
   b.onclick=()=>{closePopover();if(t!==state.theme)setTheme(t);if(v!==state.viewMode)setViewMode(v);};grid.append(b);}
- openPopover('view','视图','View',[grid,el('p','pop-note','太空实景用真实卫星影像，按太阳方向给山脉打光，深夜可看城市灯光；立体沙盘用地形色和夸张的起伏，像一座实体地形模型。切换时保留位置、选区、缩放与图层。快捷键 T 切主题，G 切投影。')]);};
+ openPopover('view',L('视图','View'),[grid,el('p','pop-note',L('太空实景用真实卫星影像，按太阳方向给山脉打光，深夜可看城市灯光；立体沙盘用地形色和夸张的起伏，像一座实体地形模型。切换时保留位置、选区、缩放与图层。快捷键 T 切主题，G 切投影。','Space uses real satellite imagery, lights the mountains from the sun and shows city lights at night. Relief uses terrain colours with exaggerated heights, like a physical model. Switching keeps your position, selection, zoom and layers. Press T for theme, G for projection.'))]);};
 /* spotlight search */
 function openSpotlight(){closePopover();$('spotlight').hidden=false;const i=$('countrySearch');i.focus();i.select();if(i.value.trim())i.dispatchEvent(new Event('input'));}
 function closeSpotlight(){if($('spotlight').hidden)return;$('spotlight').hidden=true;$('searchTrigger').focus({preventScroll:true});}
@@ -778,8 +802,16 @@ window.addEventListener('keydown',e=>{const typing=/INPUT|TEXTAREA/.test(documen
 });
 window.addEventListener('resize',()=>{layoutDirty=true;requestDraw();});
 new ResizeObserver(()=>{layoutDirty=true;requestDraw();}).observe($('inspector'));
-canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();state.ready=false;toast('图形连接中断，正在恢复…');});
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();state.ready=false;toast(L('图形连接中断，正在恢复…','Graphics connection lost. Restoring…'));});
 canvas.addEventListener('webglcontextrestored',()=>location.reload());
+
+/* ── language: redraw everything that carries words, keep the map where it is ── */
+$('langButton').onclick=()=>I18N.set(isEn()?'zh':'en');
+window.addEventListener('earthvision:lang',()=>{closePopover();shown=null;$('worldClock').replaceChildren();$('countrySearch').value='';
+ for(const k of Object.keys(textCache))delete textCache[k];
+ applyChrome();updateMeasureChip();if(!state.ready)return;
+ const hovered=byName.get(state.hover);if(hovered&&hovered.name!==state.selected)renderInspector(hovered,'hover');else renderInspector(byName.get(state.selected)||null,'pinned');
+ layoutDirty=true;requestDraw();});
 
 /* ── test hooks (kept compatible with the original) ── */
 window.__earth={
