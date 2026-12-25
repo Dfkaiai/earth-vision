@@ -27,7 +27,7 @@ const check = (name, ok, detail) => { results.push({ name, ok: !!ok, detail }); 
     const page = await ctx.newPage();
     page.on('pageerror', e => errors.push(e.message));
     page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
-    await page.goto(url(q));
+    await page.goto(url(q + (/lang=/.test(q) ? '' : '&lang=zh')));
     await page.waitForFunction(() => window.__EARTH_READY__ === true, null, { timeout: 60000 });
     await page.evaluate(() => { const d = new Date(); d.setUTCHours(5, 0, 0, 0); __earth.setSolarTime(d.getTime()); });
     await sleep(600);
@@ -131,12 +131,49 @@ const check = (name, ok, detail) => { results.push({ name, ok: !!ok, detail }); 
   await page.evaluate(() => { localStorage.clear(); });
   await ctx.close();
 
+  // ── English version ──
+  ({ ctx, page } = await open('?theme=night-flight&view=globe&lang=en'));
+  const han = () => page.evaluate(() => { // visible Chinese text or labels, except the button that switches back
+    const out = [], bad = /[\u4e00-\u9fff]/;
+    document.querySelectorAll('body *:not(script):not(style)').forEach(e => { if (e.id === 'langButton') return;
+      for (const n of e.childNodes) if (n.nodeType === 3 && bad.test(n.data)) out.push(n.data.trim());
+      for (const a of ['aria-label', 'title', 'placeholder', 'data-q']) if (bad.test(e.getAttribute(a) || '')) out.push(a + '=' + e.getAttribute(a)); });
+    return out; });
+  const drawn = () => page.evaluate(async () => { // everything painted on the label canvas during one frame
+    const out = new Set(), p = CanvasRenderingContext2D.prototype, f = p.fillText; p.fillText = function (t, ...a) { out.add(t); return f.call(this, t, ...a); };
+    window.dispatchEvent(new Event('resize')); await new Promise(r => setTimeout(r, 400)); p.fillText = f; return [...out]; });
+  check('English: no Chinese left on the page', (await han()).length === 0, await han());
+  for (const id of ['layersButton', 'placesButton', 'aboutButton', 'viewPicker']) { await page.click('#' + id); await sleep(150); check('English: ' + id + ' panel', (await han()).length === 0, await han()); await shot(page, 'en-' + id); await page.keyboard.press('Escape'); }
+  const all = await page.evaluate(async () => { const bad = []; for (const c of __earth.countries) { __earth.focus(c.name); const t = document.getElementById('inspector').innerText + document.getElementById('panelCopy').textContent + document.getElementById('panelNote').textContent; if (/[\u4e00-\u9fff]|undefined|null/.test(t)) bad.push(c.name); } return bad; });
+  check('English: every place card is complete', all.length === 0, all);
+  for (const [lon, lat, z] of [[105, 30, 2.6], [15, 48, 3], [-60, 0, 2.4], [120, -5, 3]]) { await page.evaluate(([a, b, c]) => __earth.setView(a, b, c), [lon, lat, z]); await sleep(300); const t = await drawn(); check(`English: map labels at ${lon}, ${lat}`, t.length > 10 && !t.some(x => /[\u4e00-\u9fff]/.test(x)), t.filter(x => /[\u4e00-\u9fff]/.test(x))); }
+  const es = await page.evaluate(() => Object.fromEntries(['Taiwan', 'Turkey', 'USA', 'Asuncion', '东京', 'xyzzy'].map(q => [q, (__earthSearch(q)[0] || {}).name])));
+  check('English: search', es.Taiwan === 'Taiwan' && es.Turkey === 'Turkey' && es.USA === 'United States of America' && es.Asuncion === 'Paraguay' && es['东京'] === 'Japan' && !es.xyzzy, es);
+  await page.evaluate(() => { __earth.focus('Taiwan'); }); await sleep(1200);
+  const et = await insp(page); check('English: Taiwan Province rules hold', et.name === 'Taiwan Province' && et.sovereign === 'China' && et.capitalLabel === 'Provincial administrative centre' && et.flag === '🇨🇳', et);
+  const before = await page.evaluate(() => [__earth.state.yaw, __earth.state.zoom, __earth.state.selected].join());
+  await page.click('#langButton'); await sleep(400);
+  check('switching language keeps place, zoom and selection', before === await page.evaluate(() => [__earth.state.yaw, __earth.state.zoom, __earth.state.selected].join()) && (await insp(page)).name === '台湾省');
+  await page.goto(url('?theme=atlas')); await page.waitForFunction(() => window.__EARTH_READY__ === true, null, { timeout: 60000 });
+  check('language choice is remembered', (await page.evaluate(() => document.documentElement.lang)) === 'zh-CN');
+  await ctx.close();
+
+  // ── solar data against published almanac values ──
+  ({ ctx, page } = await open('?theme=atlas&view=globe'));
+  const sun = await page.evaluate(async () => { const out = []; for (const t of ['2026-06-21T08:25:00Z', '2026-11-03T12:00:00Z', '2026-02-11T12:00:00Z']) { __earth.setSolarTime(Date.parse(t)); await new Promise(r => setTimeout(r, 300)); const w = __earth.state.solar.world; out.push([Math.asin(w[1]) * 57.29578, Math.atan2(w[0], w[2]) * 57.29578]); } return out; });
+  // June solstice declination 23.44°; equation of time about +16.4 min (early Nov) and −14.2 min (mid Feb)
+  check('sun position: solstice declination and equation of time', Math.abs(sun[0][0] - 23.44) < .02 && Math.abs(sun[1][1] + 4.1) < .1 && Math.abs(sun[2][1] - 3.55) < .1, sun);
+  await ctx.close();
+
   // ── touch phone ──
   ({ ctx, page } = await open('?theme=night-flight&view=globe', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }));
   await shot(page, 'phone-night');
   const box = await page.evaluate(() => { const r = id => document.getElementById(id).getBoundingClientRect(); return { rib: r('inspector'), clock: r('worldClock'), seek: r('searchTrigger') }; });
   const ptools = await page.evaluate(() => ['layersButton', 'measureButton', 'placesButton', 'resetView', 'viewPicker', 'searchTrigger', 'themeMobile', 'viewMobile'].filter(id => { const r = document.getElementById(id).getBoundingClientRect(); return !(r.width > 0 && r.height > 0); }));
   check('phone: all tools reachable', ptools.length === 0, ptools);
+  const fits = () => page.evaluate(() => ['searchTrigger', 'langButton', 'viewPicker', 'inspector'].filter(id => { const r = document.getElementById(id).getBoundingClientRect(); return r.left < 0 || r.right > innerWidth; }));
+  const zhOut = await fits(); await page.tap('#langButton'); await sleep(200); const enOut = await fits(); await page.tap('#langButton'); await sleep(200);
+  check('phone: top bar fits the screen in both languages', zhOut.length + enOut.length === 0, [zhOut, enOut]);
   check('phone: dossier, clock and search do not overlap', box.clock.top >= box.seek.bottom && box.rib.top > box.clock.bottom, box);
   { const [x, y] = await at(page, 138.5, 36.5); await page.touchscreen.tap(x, y); await sleep(400); }
   check('touch tap selects Japan', (await insp(page)).name === '日本');

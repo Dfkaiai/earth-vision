@@ -378,3 +378,31 @@ html[data-style="relief"]{--sky-top:#0d0a24;--sky-bottom:#030209;--glass:rgba(18
 html[data-style="relief"] .masthead>*,html[data-style="relief"] .readout,html[data-style="relief"] .zoomrail,html[data-style="relief"] .ribbon,html[data-style="relief"] .worldclock,html[data-style="relief"] .popover{outline:0!important}
 html[data-style="relief"] .btn.primary{color:#081a16}
 
+/* ── Language switch, next to the view picker ── */
+.masthead>.mast-right{justify-self:end;display:flex;align-items:center;gap:8px;background:none!important;border:0!important;box-shadow:none!important;outline:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.mast-right .combo,.lang{background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--glass-line);box-shadow:var(--shadow)}
+.lang{height:46px;min-width:46px;padding:0 13px;border-radius:23px;font:600 13px var(--display);color:var(--ink);transition:box-shadow .25s,color .2s}
+.lang:hover{box-shadow:var(--shadow-lg);color:var(--accent)}
+.insp-title h2.long{font-size:22px;line-height:1.15}
+.insp-title p:empty,.mark-words i:empty{display:none}
+@media (max-width:760px){.masthead{grid-template-columns:auto minmax(0,1fr) auto}.seek{min-width:0}.lang{height:44px;min-width:44px;padding:0 10px}.insp-title h2.long{font-size:19px}}
+
+/* places with two or three capitals, and places with a status note, must still fit the card */
+.facts dd.multi{font-size:13.5px;line-height:1.4}
+.facts dd.multi small{display:inline;margin-left:6px;font-size:11px}
+@media (min-width:761px){
+  .story:has(.note:not([hidden])) .copy{display:none}
+  .story{padding-top:10px!important;padding-bottom:10px!important}
+  .note{margin-top:4px}
+  .insp-cta{padding-top:6px}
+}
+.seek span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+html[data-style="relief"] .live i.day{color:#ffd58c}
+html[data-style="relief"] .live i.night{color:#b6c3ff}
+.lang{white-space:nowrap}
+
+/* English runs longer than Chinese */
+html[lang="en"] .insp-title h2{letter-spacing:0}
+html[lang="en"] .wc-title{gap:8px;white-space:nowrap}
+html[lang="en"] .combo-text,html[lang="en"] .tool span{white-space:nowrap}

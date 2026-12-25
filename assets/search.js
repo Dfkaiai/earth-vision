@@ -19,22 +19,25 @@
     "Republic of the Congo": ["刚果（布）", "刚果布"]
   };
   if (!input || !results || !data || !Array.isArray(data.features)) return;
-  const low = v => String(v).toLocaleLowerCase("zh-CN");
+  const { L } = window.EARTH_I18N, isEn = () => window.EARTH_I18N.lang === "en";
+  // accents are ignored, so "Asuncion" finds Asunción
+  const low = v => String(v).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("zh-CN");
 
   const entries = data.features.filter(f => f.properties && f.properties.name).map(feature => {
     const props = feature.properties, meta = metadata[props.name] || {}, aliases = commonAliases[props.name] || [];
     const capitals = Array.isArray(meta.capitals) ? meta.capitals : [{ zh: meta.capitalZh || props.capital, en: meta.capitalEn || props.capital }];
-    const nameTokens = [props.zh, props.name, props.displayEn, props.iso3 !== "-99" && props.iso3, meta.iso3, ...aliases, ...(Array.isArray(meta.aliases) ? meta.aliases : [])].filter(Boolean).map(low);
-    const capTokens = capitals.map((c, i) => ({ i, tokens: [c.zh, c.en, c.roleZh].filter(Boolean).map(low) }));
+    const nameTokens = [props.zh, props.name, props.displayEn, meta.displayEn, props.iso3 !== "-99" && props.iso3, meta.iso3, ...aliases, ...(Array.isArray(meta.aliases) ? meta.aliases : [])].filter(Boolean).map(low);
+    const capTokens = capitals.map((c, i) => ({ i, tokens: [c.zh, c.en, c.roleZh, c.roleEn].filter(Boolean).map(low) }));
     return {
       props, meta, nameTokens, capTokens, capitals,
       displayZh: aliases[0] || props.zh || props.name,
-      displayEn: props.displayEn || props.name,
+      displayEn: meta.displayEn || props.displayEn || props.name,
       capitalLabelZh: meta.capitalLabelZh || "首都",
       capitalLabelEn: meta.capitalLabelEn || "Capital"
     };
   });
 
+  const capName = c => L(c.zh, c.en || c.zh);
   let matches = [], active = -1;
   const score = (tokens, q) => tokens.some(t => t === q) ? 3 : tokens.some(t => t.startsWith(q)) ? 2 : tokens.some(t => t.includes(q)) ? 1 : 0;
 
@@ -50,7 +53,7 @@
   }
   function choose(i) {
     const m = matches[i]; if (!m) return;
-    input.value = m.capital != null ? m.entry.capitals[m.capital].zh : m.entry.displayZh;
+    input.value = m.capital != null ? capName(m.entry.capitals[m.capital]) : L(m.entry.displayZh, m.entry.displayEn);
     close(); input.blur();
     window.dispatchEvent(new CustomEvent("earthvision:focus", { detail: { name: m.entry.props.name, capital: m.capital != null, capitalIndex: m.capital || 0 } }));
   }
@@ -71,10 +74,10 @@
       if (ns >= (best ? best.s : 1)) found.push({ entry, s: ns, capital: null });
       else if (best) found.push({ entry, s: best.s - .1, capital: best.i });
     }
-    matches = found.sort((a, b) => b.s - a.s || a.entry.displayZh.length - b.entry.displayZh.length).slice(0, 8);
+    matches = found.sort((a, b) => b.s - a.s || L(a.entry.displayZh, a.entry.displayEn).length - L(b.entry.displayZh, b.entry.displayEn).length).slice(0, 8);
     results.replaceChildren(); active = matches.length ? 0 : -1;
     if (!matches.length) {
-      const e = document.createElement("div"); e.className = "empty"; e.textContent = "没有找到匹配的国家、地区或首都 · No match"; results.append(e);
+      const e = document.createElement("div"); e.className = "empty"; e.textContent = L("没有找到匹配的国家、地区或首都", "No matching country, region or capital"); results.append(e);
     } else matches.forEach((m, i) => {
       const { entry } = m, o = document.createElement("button");
       o.type = "button"; o.id = "opt-" + i; o.className = "opt"; o.setAttribute("role", "option");
@@ -83,14 +86,15 @@
       const tag = document.createElement("span"); tag.className = "tag";
       if (m.capital != null) {
         const cap = entry.capitals[m.capital];
-        copy.append(marked(cap.zh + (cap.en && cap.en !== cap.zh ? "  " + cap.en : ""), q));
-        sub.textContent = entry.capitalLabelZh + " · " + entry.displayZh + " " + entry.displayEn;
-        tag.textContent = entry.capitalLabelZh === "首都" ? "首都" : "行政中心"; tag.classList.add("cap");
+        copy.append(marked(capName(cap) + (!isEn() && cap.en ? "  " + cap.en : ""), q));
+        const label = L(entry.capitalLabelZh, entry.capitalLabelEn);
+        sub.textContent = label + " · " + (isEn() ? entry.displayEn : entry.displayZh + " " + entry.displayEn);
+        tag.textContent = entry.capitalLabelZh.includes("行政") ? L("行政中心", "Admin centre") : label; tag.classList.add("cap");
       } else {
-        copy.append(marked(entry.displayZh, q));
-        const cap = entry.capitals[0];
-        sub.textContent = entry.displayEn + (cap && cap.zh ? " · " + entry.capitalLabelZh + " " + cap.zh : "");
-        tag.textContent = entry.meta.entityTypeZh || entry.props.entityTypeZh || (entry.meta.iso3 || (entry.props.iso3 !== "-99" ? entry.props.iso3 : "") || "地区");
+        copy.append(marked(L(entry.displayZh, entry.displayEn), q));
+        const cap = entry.capitals[0], label = L(entry.capitalLabelZh, entry.capitalLabelEn);
+        sub.textContent = [isEn() ? "" : entry.displayEn, cap && cap.zh ? label + " " + capName(cap) : ""].filter(Boolean).join(" · ");
+        tag.textContent = L(entry.meta.entityTypeZh, entry.meta.entityTypeEn) || entry.meta.iso3 || (entry.props.iso3 !== "-99" ? entry.props.iso3 : "") || L("地区", "Region");
       }
       copy.append(sub);
       o.append(f, copy, tag);
