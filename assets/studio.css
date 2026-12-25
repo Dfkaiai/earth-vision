@@ -364,3 +364,16 @@ html[data-theme="night-flight"] .spotlight{background:rgba(2,5,11,.55)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* keep the band's width stable while previewing: the "back to now" button reserves its space */
 #solarNow[hidden]{display:inline-block!important;visibility:hidden}
+
+/* ── Looks: html[data-style] follows the theme — space (Night Flight) and relief (Atlas) ── */
+html[data-style="space"]{--sky-top:#05091a;--sky-bottom:#010205;--glass:rgba(10,16,32,.55);--glass-strong:rgba(10,16,32,.72);--glass-line:rgba(255,255,255,.07);--hair:rgba(180,205,255,.10);--hair-2:rgba(180,205,255,.18);--ink:#eef3ff;--ink-2:#c2cde3;--muted:#7f8fac;--accent:#8fc4ff;--accent-grad:linear-gradient(135deg,#9fd0ff,#6d8cff);--accent-soft:rgba(143,196,255,.13);--hi:#ffc14d;--hi-soft:rgba(255,193,77,.14);--hi-ink:#ffd58c;--shadow:0 24px 60px -24px rgba(0,0,0,.9);color-scheme:dark}
+html[data-style="space"] .ribbon{right:auto;width:min(900px,64vw);height:auto;bottom:22px}
+html[data-style="space"] .ribbon-body{grid-template-columns:minmax(220px,1fr) 1.2fr auto}
+html[data-style="space"] .story,html[data-style="space"] .hint{display:none!important}
+html[data-style="space"] .readout,html[data-style="space"] .worldclock,html[data-style="space"] .masthead>*,html[data-style="space"] .zoomrail{outline:0!important}
+html[data-style="space"] .mark-glyph{background:radial-gradient(circle at 65% 40%,#ffd27a 0 7%,#2a4f8f 8%,#0b1730 70%)}
+
+html[data-style="relief"]{--sky-top:#efe6d6;--sky-bottom:#e4d8c4;--glass:rgba(252,247,238,.82);--glass-strong:rgba(252,247,238,.94);--glass-line:rgba(255,255,255,.8);--hair:rgba(70,45,20,.10);--hair-2:rgba(70,45,20,.18);--ink:#2a1f15;--ink-2:#5a4632;--muted:#8d7a63;--accent:#b4532a;--accent-grad:linear-gradient(135deg,#c8673a,#9b3f1e);--accent-soft:rgba(180,83,42,.12);--shadow:0 18px 40px -20px rgba(80,50,20,.35)}
+html[data-style="relief"] .masthead>*,html[data-style="relief"] .readout,html[data-style="relief"] .zoomrail,html[data-style="relief"] .ribbon,html[data-style="relief"] .worldclock,html[data-style="relief"] .popover{outline-color:var(--hair)!important}
+html[data-style="relief"] .insp-title h2,html[data-style="relief"] .mark-words b{font-family:"Songti SC","STSong","Noto Serif CJK SC",serif;font-weight:900}
+

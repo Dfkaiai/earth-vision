@@ -45,6 +45,8 @@ const check = (name, ok, detail) => { results.push({ name, ok: !!ok, detail }); 
     await page.evaluate(([t, v]) => { __earth.setTheme(t); __earth.setViewMode(v); __earth.setView(108, v === 'flat' ? 0 : 28, 1); }, [t, v]); await sleep(700);
     const st = await page.evaluate(() => ({ theme: __earth.state.theme, view: __earth.state.viewMode, labels: window.__MAP_LABEL_AUDIT__.placed }));
     check(`view ${t} · ${v} renders with labels`, st.theme === t && st.view === v && st.labels > 10, st);
+    const tools = await page.evaluate(() => ['layersButton', 'measureButton', 'placesButton', 'resetView', 'viewPicker', 'searchTrigger', 'zoomIn'].filter(id => { const r = document.getElementById(id).getBoundingClientRect(); return !(r.width > 0 && r.height > 0); }));
+    check(`view ${t} · ${v}: all tools reachable`, tools.length === 0, tools);
     await shot(page, `view-${t}-${v}`);
   }
   await page.evaluate(() => { __earth.setTheme('atlas'); __earth.setViewMode('globe'); __earth.setView(108, 28, 1); }); await sleep(600);
@@ -133,6 +135,8 @@ const check = (name, ok, detail) => { results.push({ name, ok: !!ok, detail }); 
   ({ ctx, page } = await open('?theme=night-flight&view=globe', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }));
   await shot(page, 'phone-night');
   const box = await page.evaluate(() => { const r = id => document.getElementById(id).getBoundingClientRect(); return { rib: r('inspector'), clock: r('worldClock'), seek: r('searchTrigger') }; });
+  const ptools = await page.evaluate(() => ['layersButton', 'measureButton', 'placesButton', 'resetView', 'viewPicker', 'searchTrigger', 'themeMobile', 'viewMobile'].filter(id => { const r = document.getElementById(id).getBoundingClientRect(); return !(r.width > 0 && r.height > 0); }));
+  check('phone: all tools reachable', ptools.length === 0, ptools);
   check('phone: dossier, clock and search do not overlap', box.clock.top >= box.seek.bottom && box.rib.top > box.clock.bottom, box);
   { const [x, y] = await at(page, 138.5, 36.5); await page.touchscreen.tap(x, y); await sleep(400); }
   check('touch tap selects Japan', (await insp(page)).name === '日本');
