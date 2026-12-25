@@ -6,7 +6,7 @@ const prohibited=[/\/Users\/[\w.-]+\//,/\/Volumes\//,/git\.chatgpt-team\.site/,/
 const findings=[];
 for(const p of files){const rel=path.relative(root,p);if(rel==='scripts/check.cjs')continue;if(/\.(?:js|cjs|mjs|ts|tsx|json|html|md|yml|yaml|css|example)$/.test(p)){const s=fs.readFileSync(p,'utf8');if(prohibited.some(r=>r.test(s)))findings.push(rel);}}
 assert.deepEqual(findings,[],'Private-path/identifier/credential patterns: '+findings.join(', '));
-for(const n of ['README.md','LICENSE','THIRD_PARTY_NOTICES.md','CONTRIBUTING.md','SECURITY.md','docs/APPLICATION_READINESS.md'])assert(fs.existsSync(path.join(root,n)),n+' missing');
+for(const n of ['README.md','README.en.md','LICENSE','THIRD_PARTY_NOTICES.md','CONTRIBUTING.md','SECURITY.md'])assert(fs.existsSync(path.join(root,n)),n+' missing');
 const entry=fs.existsSync(path.join(root,'src/App.tsx'))?'src/index.html':'index.html',source=fs.readFileSync(path.join(root,entry),'utf8');
 const refs=[...source.matchAll(/(?:src|href)=["']([^"']+)["']/g)].map(m=>m[1]).filter(s=>!s.startsWith('#'));
 for(const ref of refs){assert(!/^https?:|^\/\//i.test(ref),'Remote runtime reference: '+ref);assert(fs.existsSync(path.resolve(root,path.dirname(entry),ref.split('?')[0])),'Missing asset: '+ref);}
