@@ -146,7 +146,14 @@ vec3 background(vec2 pixel,vec2 p){
  float star=step(.9975,h)*smoothstep(.3,.02,length(loc))*(.4+.6*fract(h*91.7));
  space+=vec3(.78,.86,1.)*star*.75;
  vec3 bg=mix(sky,space,night);
- if(styleMode>1.5&&styleMode<2.5){bg=mix(vec3(.955,.962,.970),vec3(.835,.857,.882),clamp(length(q)*1.35,0.,1.));}
+ if(styleMode>1.5&&styleMode<2.5){
+  float rq=clamp(length(q)*1.5,0.,1.);
+  vec3 c0=vec3(.07,.045,.15),c1=vec3(.012,.006,.03);
+  bg=mix(c0,c1,rq);
+  vec2 gg=abs(fract(pixel/42.)-.5);float gl=1.-smoothstep(0.,.02,min(gg.x,gg.y));
+  vec3 gc=vec3(.4,.9,.8);
+  bg+=gc*gl*.035*(1.-rq);
+ }
  return bg;
 }
 vec3 surfaceColor(vec3 w,vec2 st,float viewEdge,float pxDeg){
@@ -181,18 +188,18 @@ vec3 surfaceColor(vec3 w,vec2 st,float viewEdge,float pxDeg){
  if(styleMode>1.5){
   float hs=clamp((relC-.50)/.40,0.,1.);
   {
-   // relief model: plaster-like palette — stone, sage, snow; cool shadows, soft warm light
    vec3 b=texture2D(atlasMap,st).rgb;float bl=dot(b,vec3(.3,.59,.11));
    float veg=clamp((b.g-max(b.r,b.b)*.96)*9.,0.,1.);
-   vec3 baseL=mix(vec3(.86,.85,.82),vec3(.69,.75,.70),veg);
-   baseL=mix(baseL,vec3(.97,.98,.99),smoothstep(.74,.9,bl));
-   float sh=pow(hs,1.1);
-   vec3 landR=mix(baseL*vec3(.40,.45,.54),baseL*vec3(1.05,1.04,1.01),sh);
+   float snow=smoothstep(.74,.9,bl);
+   float sh=pow(hs,1.05);
    float sd2=clamp((relC-.12)/.40,0.,1.);
-   vec3 seaR=mix(vec3(.20,.32,.45),vec3(.64,.76,.83),smoothstep(.10,.90,sd2))*(.90+.16*sd2);
+   // aurora emerald: emerald lowlands, amber deserts, ice peaks, indigo-violet ocean
+   vec3 c=mix(vec3(.96,.62,.24),vec3(.06,.66,.48),veg);c=mix(c,vec3(.86,.96,1.),snow);
+   vec3 landR=mix(c*vec3(.10,.10,.30),c*1.12,sh);
+   vec3 seaR=mix(vec3(.035,.025,.13),vec3(.20,.26,.70),smoothstep(.05,.95,sd2));
    color=mix(seaR,landR,land);
-   color*=mix(.70,1.,day);color=mix(color,color*vec3(.80,.86,1.06),(1.-day)*.5);
-   color+=cities*vec3(1.,.8,.5)*pow(1.-day,1.3)*1.2*land;
+   color*=mix(.42,1.,day);color=mix(color,color*vec3(.7,.8,1.15),(1.-day)*.4);
+   color+=cities*vec3(1.,.82,.5)*pow(1.-day,1.3)*2.0*land;
   }
  }
  float twilight=exp(-sd*sd*120.);
@@ -255,7 +262,7 @@ void main(){
   vec3 atm=mix(vec3(.62,.80,1.),vec3(.25,.55,1.),night);
   float shadow=exp(-(d-1.)*7.)*.07*(1.-night)*smoothstep(-.2,.6,-p.y);
   vec3 outside=mix(bg*(1.-shadow),atm,clamp(halo,0.,1.)*mix(.7,.9,night)*(styleMode>1.5?0.:1.));
-  if(styleMode>1.5&&styleMode<2.5){float cs=exp(-max(0.,length((p-vec2(.06,-.10))*vec2(1.,1.))-1.)*6.);outside*=1.-.35*cs*step(1.,d);}
+  if(styleMode>1.5&&styleMode<2.5){vec3 rc=vec3(.35,.95,.8);outside+=rc*exp(-(d-1.)*22.)*.55;}
   gl_FragColor=vec4(outside,1.);return;
  }
  vec3 n=vec3(p,sqrt(max(0.,1.-dot(p,p))));
@@ -269,7 +276,13 @@ void main(){
  float sd=dot(w,sunWorld);
  // Atlas: studio key light from the upper left, soft sphere falloff
  float key=clamp(dot(n,normalize(vec3(-.45,.55,.70))),0.,1.);
- vec3 atlasC=color*(styleMode>1.5?(.72+.38*key):(.80+.26*key));
+ vec3 atlasC=color*(styleMode>1.5?(.62+.50*key):(.80+.26*key));
+ if(styleMode>1.5&&styleMode<2.5){
+  vec3 Lk=normalize(vec3(-.45,.55,.70));float spec=pow(max(dot(reflect(-Lk,n),vec3(0.,0.,1.)),0.),48.);
+  atlasC+=vec3(1.)*spec*.45*(1.-land);
+  vec3 rc=vec3(.45,1.,.85);
+  atlasC+=rc*pow(1.-n.z,3.2)*.75;
+ }
  // Night Flight: sun glint on open water and blue forward scattering at the limb
  vec3 r=reflect(-sc,n);
  float glint=pow(max(r.z,0.),70.)*(1.-land)*smoothstep(0.,.2,sd);
@@ -278,7 +291,7 @@ void main(){
  float edge=pow(1.-n.z,2.6);
  color=mix(color,mix(vec3(.72,.86,1.),vec3(.30,.60,1.),night),edge*mix(.55,.70*clamp(sd+.55,0.,1.),night)*(styleMode>1.5?0.:1.));
  float limb=smoothstep(.994,1.,d);
- color=mix(color,styleMode>1.5?vec3(.30,.34,.40):mix(vec3(.80,.90,1.),vec3(.40,.68,1.),night),limb);
+ color=mix(color,styleMode>1.5?(vec3(.45,1.,.85)):mix(vec3(.80,.90,1.),vec3(.40,.68,1.),night),limb);
  gl_FragColor=vec4(color,1.);
 }`;
 function shader(type,source){const sh=gl.createShader(type);gl.shaderSource(sh,source);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));return sh;}
@@ -431,9 +444,8 @@ function updateReadout(){
 /* ── labels ── */
 const FONT='"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei",sans-serif';
 const LATIN='-apple-system,"SF Pro Text","Helvetica Neue",Arial,sans-serif';
-function palette(){ if(styleOf()==='relief')return {country:'#1b2430',countryActive:'#1f5f86',en:'rgba(27,36,48,.62)',halo:'rgba(248,250,252,.9)',capital:'#1b2430',dot:'#1f5f86',dotRing:'#ffffff',ocean:'#eef4f8',water:'#e4edf3',land:'#4f4a40',ref:'rgba(240,246,250,.9)',measure:'#1f5f86',oceanHalo:'rgba(25,40,55,.62)',inland:'#2c5c86'};
- const n=styleOf()==='space';return n?{
- country:'#eef3ff',countryActive:'#ffc96e',en:'rgba(190,210,240,.78)',halo:'rgba(2,6,14,.78)',capital:'#ffe4b0',dot:'#ffb547',dotRing:'rgba(4,8,18,.92)',ocean:'#9fc4ff',water:'#8fb6e8',land:'#e8cc98',ref:'rgba(255,210,150,.75)',measure:'#ffb547',oceanHalo:'rgba(2,6,14,.7)',inland:'#9cc0f0'
+function palette(){ const n=true,rel=styleOf()==='relief';return n?{
+ country:'#eef3ff',countryActive:rel?'#5ff0cc':'#ffc96e',en:'rgba(190,210,240,.78)',halo:'rgba(2,6,14,.78)',capital:'#ffe4b0',dot:'#ffb547',dotRing:'rgba(4,8,18,.92)',ocean:'#9fc4ff',water:'#8fb6e8',land:'#e8cc98',ref:'rgba(255,210,150,.75)',measure:'#ffb547',oceanHalo:'rgba(2,6,14,.7)',inland:'#9cc0f0'
 }:{
  country:'#0b1630',countryActive:'#2b46e6',en:'rgba(11,22,48,.62)',halo:'rgba(255,255,255,.88)',capital:'#0b1630',dot:'#3b5bfd',dotRing:'#ffffff',ocean:'#1f4f86',water:'#2a5d8f',land:'#6d4f22',ref:'rgba(30,70,130,.9)',measure:'#3b5bfd',oceanHalo:'rgba(255,255,255,.85)',inland:'#2c5cc5'};}
 function occluders(){const out=[];document.querySelectorAll('[data-occlude]').forEach(el=>{if(el.hidden)return;if(el.classList.contains('masthead')){for(const ch of el.children){const r=ch.getBoundingClientRect();if(r.width)out.push({left:r.left-8,right:r.right+8,top:r.top-8,bottom:r.bottom+8});}return;}const r=el.getBoundingClientRect();if(r.width&&getComputedStyle(el).display!=='none')out.push({left:r.left-8,right:r.right+8,top:r.top-8,bottom:r.bottom+8});});return out;}
