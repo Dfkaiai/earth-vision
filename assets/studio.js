@@ -21,7 +21,7 @@ const features=window.WORLD_GEOJSON.features, meta=window.COUNTRY_META||{};
 const canvas=$('globe'), labelCanvas=$('labels'), fadeCanvas=$('fade'), ctx=labelCanvas.getContext('2d');
 
 /* ── data (unchanged policy from original) ── */
-const anchorOverrides={China:[104,35],Russia:[96,61],Canada:[-105,58],"United States of America":[-100,39],France:[2,47],Norway:[10,63],Indonesia:[117,-3],Japan:[137,37],Australia:[134,-25],Brazil:[-52,-12],India:[79,22],"New Zealand":[173,-41],Antarctica:[30,-80],"United Kingdom":[-2,54],Malaysia:[102.4,4.2],Chile:[-71,-29],Vietnam:[108,13.8],Thailand:[101.5,15.6],Philippines:[121.2,16.8],Greece:[22,39.3],Croatia:[15.8,45.4],Haiti:[-72.3,19.1],Israel:[34.9,31]};
+const LINES=window.MAP_LINES||{};
 const commonNames={China:"中国","United States of America":"美国","United Kingdom":"英国","South Korea":"韩国","North Korea":"朝鲜",Taiwan:"台湾省"};
 const copy={
 China:"从青藏高原到东南沿海，山川与河流连接着广阔的东亚大陆。向北寻找蒙古高原，向南探索季风塑造的海岸。",
@@ -54,7 +54,7 @@ function bbox(ring){let a=Infinity,b=-Infinity,c=Infinity,d=-Infinity;for(const 
 const countries=features.map((f,i)=>{
  const p=f.properties,m=meta[p.name]||{},rings=polygons(f).map(poly=>poly.map(unwrap));
  const main=rings.map(r=>r[0]).sort((a,b)=>area(b)-area(a))[0];
- const anchor=anchorOverrides[p.name]||[norm(main.reduce((s,q)=>s+q[0],0)/main.length),main.reduce((s,q)=>s+q[1],0)/main.length];
+ const anchor=p.label;
  const capital=Array.isArray(m.capitals)?m.capitals:[{zh:m.capitalZh||p.capital,en:m.capitalEn||p.capital,lon:m.capitalLon??p.capital_lon,lat:m.capitalLat??p.capital_lat}];
  const boxes=rings.map(r=>bbox(r[0]));
  return {i,f,p,m,rings,boxes,anchor,name:p.name,parent:p.parentName||null,zh:commonNames[p.name]||p.zh||p.name,en:m.displayEn||p.displayEn||p.name,flag:m.flag||p.flag||'◌',area:area(main),
@@ -313,8 +313,9 @@ function makeTexture(source,unit){const t=gl.createTexture();gl.activeTexture(gl
 function mapCanvas(width){const c=document.createElement('canvas');c.width=width;c.height=width/2;return c;}
 const bordersCanvas=mapCanvas(4096),highlightCanvas=mapCanvas(4096),landCanvas=mapCanvas(4096);
 function countryPath(context,c,begin=true){const w=context.canvas.width,h=context.canvas.height;if(begin)context.beginPath();for(const poly of c.rings){for(const ring of poly){for(const shift of [-360,0,360]){ring.forEach(([lon,lat],i)=>{const x=(lon+shift+180)/360*w,y=(90-lat)/180*h;i?context.lineTo(x,y):context.moveTo(x,y);});context.closePath();}}}}
-/* China and Taiwan Province always highlight together (map-policy). */
-function highlightMembers(c){return c&&(c.name==='China'||c.parent==='China')?[byName.get('China'),byName.get('Taiwan')].filter(Boolean):c?[c]:[];}
+/* China, Taiwan Province, Hong Kong and Macao always highlight together (map-policy). */
+const chinaGroup=[byName.get('China'),...countries.filter(c=>c.parent==='China')].filter(Boolean);
+function highlightMembers(c){return chinaGroup.includes(c)?chinaGroup:c?[c]:[];}
 function updateHighlight(){
  const active=state.hover||state.selected||'',pinned=state.selected&&state.selected!==state.hover?state.selected:'',key=active+'|'+pinned;if(key===lastMask)return;lastMask=key;
  const context=highlightCanvas.getContext('2d');context.clearRect(0,0,4096,2048);context.lineJoin='round';
@@ -497,7 +498,7 @@ function drawLabels(){
  const dots=[];
  const selected=byName.get(state.selected),hover=byName.get(state.hover);
  const activeSet=new Set([selected,hover].filter(Boolean).flatMap(c=>highlightMembers(c)));
- if(state.layers.capitals)for(const c of countryOrder){const active=activeSet.has(c);if(!active&&Z<1.35)continue;
+ if(state.layers.capitals)for(const c of countryOrder){const active=activeSet.has(c);if(!active&&Z<(c.area<.2?2.6:1.35))continue;
   for(const cap of c.capital){const p=project(cap.lon,cap.lat);if(p.z<.15||!inside(p.x,p.y))continue;if(blocked.some(b=>p.x>b.left&&p.x<b.right&&p.y>b.top&&p.y<b.bottom))continue;
    const r=active?4:2.6;dots.push({c,cap,p,r,active});boxes.push({left:p.x-r-1,right:p.x+r+1,top:p.y-r-1,bottom:p.y+r+1,country:c.name});}}
  function capLabel(d){const main=capOf(d.cap),sub=!isEn()&&d.active?d.cap.en:'';const size=d.active?13:11,weight=d.active?600:500,m=measure(main,sub,size,weight),h=size+(sub?12:0),g=d.r+4;
@@ -505,6 +506,7 @@ function drawLabels(){
   for(const [x,y,al] of cands){const l=al==='left'?x:al==='right'?x-m.w:x-m.w/2;const box={left:l-2,right:l+m.w+2,top:y-size*.9,bottom:y-size*.9+h+2};if(free(box)){boxes.push(box);
    ctx.textAlign=al;ctx.lineJoin='round';ctx.strokeStyle=P.halo;ctx.font=weight+' '+size+'px '+FONT;ctx.lineWidth=3;ctx.strokeText(main,x,y);ctx.fillStyle=P.capital;ctx.fillText(main,x,y);
    if(sub){ctx.font='500 10px '+LATIN;ctx.lineWidth=2.4;ctx.strokeText(sub,x,y+12);ctx.fillStyle=P.en;ctx.fillText(sub,x,y+12);}return true;}}return false;}
+ if(state.layers.borders)drawLines(P);
  if(state.layers.solar)for(const b of drawSolar(P,free))boxes.push(b);
  // 1. active countries and their capitals first (selected object has priority)
  if(state.layers.countries)for(const c of [hover,selected,...activeSet]){if(!c||c._done)continue;c._done=true;text(c.zh,c.en,...c.anchor,{size:c===hover||c===selected?20:16,weight:700,color:P.countryActive,country:c.name,spacing:1,alt:true,avoid:c.area<30?screenBox(c):null});}
@@ -514,12 +516,13 @@ function drawLabels(){
  if(state.layers.oceans)for(const [lon,lat,zh,en] of oceans)text(zh,en,lon,lat,{size:15,weight:500,color:P.ocean,enColor:P.ocean,spacing:7,halo:P.oceanHalo});
  // 3. countries by size with progressive density
  if(state.layers.countries)for(const c of countryOrder){if(activeSet.has(c))continue;
-  if(Z<1.5&&c.area<26)continue;if(Z<2.2&&c.area<4)continue;if(Z<3.2&&c.area<.6)continue;
+  if(Z<1.5&&c.area<26)continue;if(Z<2.2&&c.area<4)continue;if(Z<3.2&&c.area<.6)continue;if(Z<4&&c.area<.03)continue;
   const big=c.area>450;text(c.zh,isEn()||(big&&Z>1.15)||Z>1.9?c.en:'',...c.anchor,{size:big?15:c.area>60?13:12,weight:500,country:c.name});}
  // 4. other capitals
  if(Z>1.6)for(const d of dots)if(!d.active)capLabel(d);
  // 5. geography at close range
- if(state.layers.geography&&Z>1.55)for(const [kind,items] of Object.entries(window.GEOGRAPHY_LABELS||{})){if(kind==='continents')continue;const landish=kind==='landforms'||kind==='peninsulas',sea=kind==='waters'||kind==='straits'||kind==='bays';for(const [zh,en,lon,lat] of items)text(zh,isEn()?en:'',lon,lat,{size:11,weight:500,color:landish?P.land:sea?P.water:P.inland,spacing:landish?2:1,halo:sea?P.oceanHalo:P.halo});}
+ if(state.layers.borders&&LINES.ceasefire&&Z>3.4)text('印巴停火线',isEn()?'Ceasefire line':'',75.6,34.75,{size:10.5,weight:500,color:P.inland});
+ if(state.layers.geography&&Z>1.55)for(const [kind,items] of Object.entries(window.GEOGRAPHY_LABELS||{})){if(kind==='continents')continue;if(kind==='islets'){for(const [zh,en,lon,lat] of items){const p=project(lon,lat);if(p.z<.18||!inside(p.x,p.y)||blocked.some(b=>p.x>b.left&&p.x<b.right&&p.y>b.top&&p.y<b.bottom))continue;ctx.beginPath();ctx.arc(p.x,p.y,1.8,0,Math.PI*2);ctx.fillStyle=P.country;ctx.fill();for(const dy of [15,-13])if(text(zh,isEn()?en:'',lon,lat,{size:10.5,weight:500,color:P.inland,dy,halo:P.oceanHalo}))break;}continue;}const landish=kind==='landforms'||kind==='peninsulas',sea=kind==='waters'||kind==='straits'||kind==='bays';for(const [zh,en,lon,lat] of items)text(zh,isEn()?en:'',lon,lat,{size:11,weight:500,color:landish?P.land:sea?P.water:P.inland,spacing:landish?2:1,halo:sea?P.oceanHalo:P.halo});}
  if(state.layers.geography&&Z<=1.55&&state.layers.countries===false)for(const [zh,en,lon,lat] of (window.GEOGRAPHY_LABELS?.continents||[]))text(zh,isEn()?en:'',lon,lat,{size:14,weight:600,spacing:4});
  // 6. reference lines
  if(state.layers.graticule){const lon=globe?norm(-deg(state.yaw)-38/state.zoom):norm(-deg(state.yaw)-(view.w*.28)/flatScale()*57.3*.9);
@@ -532,6 +535,11 @@ function drawLabels(){
  drawMeasure(P);
  window.__MAP_LABEL_AUDIT__={placed:boxes.length,boxes,zoom:state.zoom,dots:dots.length};
 }
+/* dashed lines that are not country outlines: South China Sea dashes, India–Pakistan ceasefire line */
+function drawLines(P){ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+ for(const [lines,dash,width] of [[LINES.dashes,[],2.2],[LINES.ceasefire,[4,4],1.5]])for(const line of lines||[]){ctx.beginPath();let open=false;for(const [lon,lat] of line){const p=project(lon,lat);if(p.z<=.02){open=false;continue;}open?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y);open=true;}
+  ctx.setLineDash(dash);ctx.strokeStyle=P.halo;ctx.lineWidth=width+1.6;ctx.stroke();ctx.strokeStyle='rgba(235,242,255,.88)';ctx.lineWidth=width;ctx.stroke();}
+ ctx.restore();}
 function screenBox(c){const k=c.rings.map(r=>area(r[0])).reduce((bi,a,i,arr)=>a>arr[bi]?i:bi,0),b=c.boxes[k];let l=Infinity,r=-Infinity,t=Infinity,btm=-Infinity;for(const [lo,la] of [[b[0],b[2]],[b[0],b[3]],[b[1],b[2]],[b[1],b[3]],[(b[0]+b[1])/2,b[2]],[(b[0]+b[1])/2,b[3]]]){const q=project(norm(lo),la);if(q.z<=0)return null;l=Math.min(l,q.x);r=Math.max(r,q.x);t=Math.min(t,q.y);btm=Math.max(btm,q.y);}return {left:l,right:r,top:t,bottom:btm};}
 /* terminator (dawn / dusk lines), subsolar point and the live probe */
 function drawSolar(P,free=()=>true){
@@ -625,7 +633,7 @@ function stop(){state.focus=null;state.vx=state.vy=0;state.last=performance.now(
 function flyTo(lon,lat,zoom,duration=900){stop();const to=-rad(lon);const delta=Math.atan2(Math.sin(to-state.yaw),Math.cos(to-state.yaw));
  const saveZoom=state.zoom;state.zoom=zoom;const tp=constrainPitch(rad(clamp(lat,-85,85)));state.zoom=saveZoom;
  state.focus={start:performance.now(),duration:reduce?1:duration,yaw:state.yaw,pitch:state.pitch,zoom:state.zoom,toYaw:state.yaw+delta,toPitch:tp,toZoom:zoom};requestDraw();}
-function focusCountry(c,zoom){if(!c)return;state.hover=null;showCountry(c,{pin:true});const z=zoom??clamp(c.area>800?1.25:c.area>100?1.8:c.area>10?2.6:3.4,1,5);flyTo(c.anchor[0],c.anchor[1],fz(z));}
+function focusCountry(c,zoom){if(!c)return;state.hover=null;showCountry(c,{pin:true});const z=zoom??clamp(c.area>800?1.25:c.area>100?1.8:c.area>10?2.6:c.area>.3?3.4:5,1,5);flyTo(c.anchor[0],c.anchor[1],fz(z));}
 function toast(message){clearTimeout(toastTimer);$('toast').textContent=message;$('toast').hidden=false;toastTimer=setTimeout(()=>$('toast').hidden=true,2200);}
 
 /* ── picking ── */
@@ -747,7 +755,7 @@ $('aboutButton').onclick=()=>{const p=t=>{const e=el('p','pop-note');e.innerHTML
  p(L('太空实景与立体沙盘是同一张地图的两种界面，切换时保留位置、选区、缩放与图层。平面模式使用 Equal Earth 等积投影。','Space and Relief are two looks of the same map; switching keeps your position, selection, zoom and layers. The flat map uses the equal-area Equal Earth projection.')),
  p(L('日照按本机时间计算太阳直射点（已计入均时差），逐像素绘制晨昏线。当地太阳时以太阳位置为准，与时区时间不同；日出日落未计地形影响。云层为静态影像，不是实时天气。','Daylight is computed from your device clock, including the equation of time. Solar time follows the sun, so it differs from civil time; sunrise and sunset ignore terrain. Clouds are a static image, not live weather.')),
  p(L('太空实景的地表、夜景与云层：','Space surface, night lights and clouds: ')+'<a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener">Solar System Scope</a>'+L('（基于 NASA 影像，',' (based on NASA imagery, ')+'<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>'+L('）。立体沙盘底图、地形起伏与概略边界：','). Relief base map, terrain shading and generalised borders: ')+'<a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a>'+L('。','.')),
- p(L('台湾省按省级行政单位表示，台北为省级行政中心，与中国联动高亮。边界为概略数据，不用于测绘、导航或官方边界判断；部分小国和小岛未收录。测距按 6,371 km 球体近似。','Taiwan is shown as a province-level administrative unit with Taipei as its provincial administrative centre, highlighted together with China. Borders are generalised and not for surveying, navigation or official boundary decisions; some small countries and islands are not included. Distances assume a sphere of radius 6,371 km.')),
+ p(L('台湾省按省级行政单位表示，台北为省级行政中心，与中国联动高亮。边界参照中国公布的地图表示规范，采用 Natural Earth 的中国视角公开数据并作概略处理；本图不是官方标准地图，没有审图号，不用于测绘、导航或官方边界判断。测距按 6,371 km 球体近似。','Taiwan is shown as a province-level administrative unit with Taipei as its provincial administrative centre, highlighted together with China. Borders follow China’s published map conventions, using Natural Earth’s public-domain China point-of-view data in generalised form. This is not an official standard map, carries no map approval number, and is not for surveying, navigation or official boundary decisions. Distances assume a sphere of radius 6,371 km.')),
  p(isEn()?'Shortcuts: <kbd>/</kbd> search　<kbd>←↑↓→</kbd> pan　<kbd>+</kbd><kbd>−</kbd> zoom　<kbd>T</kbd> theme　<kbd>G</kbd> projection　<kbd>L</kbd> layers　<kbd>M</kbd> measure　<kbd>Esc</kbd> close':'快捷键：<kbd>/</kbd> 搜索　<kbd>←↑↓→</kbd> 平移　<kbd>+</kbd><kbd>−</kbd> 缩放　<kbd>T</kbd> 主题　<kbd>G</kbd> 投影　<kbd>L</kbd> 图层　<kbd>M</kbd> 测距　<kbd>Esc</kbd> 关闭')]);};
 $('measureButton').onclick=()=>{closePopover();setMeasure(!state.measure);};
 /* daylight band: drag to preview the local solar time at the view centre */

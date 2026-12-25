@@ -55,7 +55,7 @@ const check = (name, ok, detail) => { results.push({ name, ok: !!ok, detail }); 
   const seq = [];
   for (const [lon, lat] of [[138.5, 36.5], [104, 34], [121, 23.7], [110, 30]]) { const [x, y] = await at(page, lon, lat); await page.mouse.move(x, y, { steps: 10 }); await sleep(450); seq.push({ hover: await page.evaluate(() => __earth.state.hover), hl: await page.evaluate(() => __earth.highlightedNames()), i: await insp(page) }); }
   check('hover Japan shows Japan', seq[0].hover === 'Japan' && seq[0].i.name === '日本');
-  check('hover mainland highlights China + Taiwan', seq[1].hover === 'China' && seq[1].hl.join() === 'China,Taiwan');
+  check('hover mainland highlights China with Taiwan, Hong Kong and Macao', seq[1].hover === 'China' && ['China', 'Taiwan', 'Hong Kong', 'Macao'].every(n => seq[1].hl.includes(n)) && seq[1].hl.length === 4);
   const tw = seq[2].i;
   check('hover Taiwan: 台湾省 / Taiwan Province, Chinese flag, provincial centre Taipei, part of China', seq[2].hover === 'Taiwan' && tw.name === '台湾省' && tw.en === 'Taiwan Province' && tw.flag === '🇨🇳' && tw.capitalLabel.startsWith('省级行政中心') && tw.capital.startsWith('台北') && !/首都|Capital/.test(tw.capitalLabel) && /中国/.test(tw.sovereign || ''), tw);
   check('back to mainland clears Taiwan-only fields', seq[3].i.sovereign === null && seq[3].i.name === '中国');
@@ -64,6 +64,9 @@ const check = (name, ok, detail) => { results.push({ name, ok: !!ok, detail }); 
   // search
   const s = await page.evaluate(() => Object.fromEntries(['日本', 'Tokyo', '台北', 'Taipei', '台湾', '台湾省', '中国台湾', '也门', 'Yemen'].map(q => [q, (__earthSearch(q)[0] || {}).name])));
   check('search terms resolve', s['日本'] === 'Japan' && s.Tokyo === 'Japan' && ['台北', 'Taipei', '台湾', '台湾省', '中国台湾'].every(k => s[k] === 'Taiwan') && s['也门'] === 'Yemen' && s.Yemen === 'Yemen', s);
+  const places = await page.evaluate(() => ({ at: [[91.87, 27.59], [79.5, 35.2], [90.2, 28.2], [74.8, 34.1], [34.2, 45.2], [103.82, 1.36], [121, 23.8], [114.15, 22.4]].map(p => __earth.countryAt(...p)).join(), find: ['新加坡', '马尔代夫', 'Malta', '巴林', '香港', '多米尼克', 'Vatican', '福克兰'].map(q => (__earthSearch(q)[0] || {}).name).join() }));
+  check('borders: points fall in the expected place', places.at === 'China,China,China,Kashmir,Ukraine,Singapore,Taiwan,Hong Kong', places.at);
+  check('small states are searchable', places.find === 'Singapore,Maldives,Malta,Bahrain,Hong Kong,Dominica,Vatican,Falkland Islands', places.find);
   await page.mouse.move(1300, 160);
   await page.keyboard.press('/'); await sleep(200);
   check('"/" opens search', await page.isVisible('#spotlight'));
@@ -88,7 +91,7 @@ const check = (name, ok, detail) => { results.push({ name, ok: !!ok, detail }); 
   const zw = await page.evaluate(() => __earth.state.zoom); for (let i = 0; i < 10; i++) { await page.mouse.wheel(0, -50); await sleep(30); } await sleep(700);
   check('wheel zoom is continuous', (await page.evaluate(() => __earth.state.zoom)) > zw * 1.4);
   await page.evaluate(() => __earth.setView(179.5, -17, 2)); await sleep(150);
-  check('date line: Fiji picks on both sides', (await page.evaluate(() => [__earth.countryAt(178.5, -17.8), __earth.countryAt(-179.9, -16.3)])).every(n => n === 'Fiji'));
+  check('date line: Fiji picks on both sides', (await page.evaluate(() => [__earth.countryAt(178.5, -17.8), __earth.countryAt(-179.92, -16.82)])).every(n => n === 'Fiji'));
   await page.evaluate(() => __earth.setView(0, 89, 1)); await sleep(200);
   const north = await page.evaluate(() => __earth.state.pitch * 57.3);
   await page.evaluate(() => __earth.setView(0, -89, 1)); await sleep(200);

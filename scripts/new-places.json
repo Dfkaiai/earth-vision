@@ -1,0 +1,612 @@
+{
+ "Singapore": {
+  "name": "Singapore",
+  "zh": "新加坡",
+  "flag": "🇸🇬",
+  "iso3": "SGP",
+  "capital": "Singapore",
+  "capital_lon": 103.85,
+  "capital_lat": 1.29
+ },
+ "Bahrain": {
+  "name": "Bahrain",
+  "zh": "巴林",
+  "flag": "🇧🇭",
+  "iso3": "BHR",
+  "capital": "Manama",
+  "capital_lon": 50.583,
+  "capital_lat": 26.236
+ },
+ "Maldives": {
+  "name": "Maldives",
+  "zh": "马尔代夫",
+  "flag": "🇲🇻",
+  "iso3": "MDV",
+  "capital": "Malé",
+  "capital_lon": 73.509,
+  "capital_lat": 4.175
+ },
+ "Malta": {
+  "name": "Malta",
+  "zh": "马耳他",
+  "flag": "🇲🇹",
+  "iso3": "MLT",
+  "capital": "Valletta",
+  "capital_lon": 14.514,
+  "capital_lat": 35.899
+ },
+ "Monaco": {
+  "name": "Monaco",
+  "zh": "摩纳哥",
+  "flag": "🇲🇨",
+  "iso3": "MCO",
+  "capital": "Monaco",
+  "capital_lon": 7.425,
+  "capital_lat": 43.731
+ },
+ "Liechtenstein": {
+  "name": "Liechtenstein",
+  "zh": "列支敦士登",
+  "flag": "🇱🇮",
+  "iso3": "LIE",
+  "capital": "Vaduz",
+  "capital_lon": 9.521,
+  "capital_lat": 47.141
+ },
+ "San Marino": {
+  "name": "San Marino",
+  "zh": "圣马力诺",
+  "flag": "🇸🇲",
+  "iso3": "SMR",
+  "capital": "San Marino",
+  "capital_lon": 12.447,
+  "capital_lat": 43.937
+ },
+ "Andorra": {
+  "name": "Andorra",
+  "zh": "安道尔",
+  "flag": "🇦🇩",
+  "iso3": "AND",
+  "capital": "Andorra la Vella",
+  "capital_lon": 1.522,
+  "capital_lat": 42.506
+ },
+ "Vatican": {
+  "name": "Vatican",
+  "zh": "梵蒂冈",
+  "flag": "🇻🇦",
+  "iso3": "VAT",
+  "capital": "Vatican City",
+  "capital_lon": 12.453,
+  "capital_lat": 41.903
+ },
+ "Seychelles": {
+  "name": "Seychelles",
+  "zh": "塞舌尔",
+  "flag": "🇸🇨",
+  "iso3": "SYC",
+  "capital": "Victoria",
+  "capital_lon": 55.452,
+  "capital_lat": -4.62
+ },
+ "Mauritius": {
+  "name": "Mauritius",
+  "zh": "毛里求斯",
+  "flag": "🇲🇺",
+  "iso3": "MUS",
+  "capital": "Port Louis",
+  "capital_lon": 57.499,
+  "capital_lat": -20.162
+ },
+ "Comoros": {
+  "name": "Comoros",
+  "zh": "科摩罗",
+  "flag": "🇰🇲",
+  "iso3": "COM",
+  "capital": "Moroni",
+  "capital_lon": 43.24,
+  "capital_lat": -11.704
+ },
+ "São Tomé and Príncipe": {
+  "name": "São Tomé and Príncipe",
+  "zh": "圣多美和普林西比",
+  "flag": "🇸🇹",
+  "iso3": "STP",
+  "capital": "São Tomé",
+  "capital_lon": 6.733,
+  "capital_lat": 0.336
+ },
+ "Cabo Verde": {
+  "name": "Cabo Verde",
+  "zh": "佛得角",
+  "flag": "🇨🇻",
+  "iso3": "CPV",
+  "capital": "Praia",
+  "capital_lon": -23.509,
+  "capital_lat": 14.918
+ },
+ "Grenada": {
+  "name": "Grenada",
+  "zh": "格林纳达",
+  "flag": "🇬🇩",
+  "iso3": "GRD",
+  "capital": "Saint George's",
+  "capital_lon": -61.752,
+  "capital_lat": 12.053
+ },
+ "Saint Vincent and the Grenadines": {
+  "name": "Saint Vincent and the Grenadines",
+  "zh": "圣文森特和格林纳丁斯",
+  "flag": "🇻🇨",
+  "iso3": "VCT",
+  "capital": "Kingstown",
+  "capital_lon": -61.225,
+  "capital_lat": 13.155
+ },
+ "Barbados": {
+  "name": "Barbados",
+  "zh": "巴巴多斯",
+  "flag": "🇧🇧",
+  "iso3": "BRB",
+  "capital": "Bridgetown",
+  "capital_lon": -59.617,
+  "capital_lat": 13.098
+ },
+ "Saint Lucia": {
+  "name": "Saint Lucia",
+  "zh": "圣卢西亚",
+  "flag": "🇱🇨",
+  "iso3": "LCA",
+  "capital": "Castries",
+  "capital_lon": -60.988,
+  "capital_lat": 14.01
+ },
+ "Dominica": {
+  "name": "Dominica",
+  "zh": "多米尼克",
+  "flag": "🇩🇲",
+  "iso3": "DMA",
+  "capital": "Roseau",
+  "capital_lon": -61.387,
+  "capital_lat": 15.301
+ },
+ "Antigua and Barbuda": {
+  "name": "Antigua and Barbuda",
+  "zh": "安提瓜和巴布达",
+  "flag": "🇦🇬",
+  "iso3": "ATG",
+  "capital": "Saint John's",
+  "capital_lon": -61.845,
+  "capital_lat": 17.121
+ },
+ "Saint Kitts and Nevis": {
+  "name": "Saint Kitts and Nevis",
+  "zh": "圣基茨和尼维斯",
+  "flag": "🇰🇳",
+  "iso3": "KNA",
+  "capital": "Basseterre",
+  "capital_lon": -62.727,
+  "capital_lat": 17.296
+ },
+ "Kiribati": {
+  "name": "Kiribati",
+  "zh": "基里巴斯",
+  "flag": "🇰🇮",
+  "iso3": "KIR",
+  "capital": "Tarawa",
+  "capital_lon": 173.01,
+  "capital_lat": 1.338
+ },
+ "Marshall Islands": {
+  "name": "Marshall Islands",
+  "zh": "马绍尔群岛",
+  "flag": "🇲🇭",
+  "iso3": "MHL",
+  "capital": "Majuro",
+  "capital_lon": 171.38,
+  "capital_lat": 7.103
+ },
+ "Federated States of Micronesia": {
+  "name": "Federated States of Micronesia",
+  "zh": "密克罗尼西亚联邦",
+  "flag": "🇫🇲",
+  "iso3": "FSM",
+  "capital": "Palikir",
+  "capital_lon": 158.15,
+  "capital_lat": 6.917
+ },
+ "Palau": {
+  "name": "Palau",
+  "zh": "帕劳",
+  "flag": "🇵🇼",
+  "iso3": "PLW",
+  "capital": "Ngerulmud",
+  "capital_lon": 134.624,
+  "capital_lat": 7.5
+ },
+ "Nauru": {
+  "name": "Nauru",
+  "zh": "瑙鲁",
+  "flag": "🇳🇷",
+  "iso3": "NRU",
+  "capital": "Yaren",
+  "capital_lon": 166.921,
+  "capital_lat": -0.547
+ },
+ "Tonga": {
+  "name": "Tonga",
+  "zh": "汤加",
+  "flag": "🇹🇴",
+  "iso3": "TON",
+  "capital": "Nuku'alofa",
+  "capital_lon": -175.2,
+  "capital_lat": -21.139
+ },
+ "Samoa": {
+  "name": "Samoa",
+  "zh": "萨摩亚",
+  "flag": "🇼🇸",
+  "iso3": "WSM",
+  "capital": "Apia",
+  "capital_lon": -171.76,
+  "capital_lat": -13.833
+ },
+ "Tuvalu": {
+  "name": "Tuvalu",
+  "zh": "图瓦卢",
+  "flag": "🇹🇻",
+  "iso3": "TUV",
+  "capital": "Funafuti",
+  "capital_lon": 179.195,
+  "capital_lat": -8.521
+ },
+ "Cook Islands": {
+  "name": "Cook Islands",
+  "zh": "库克群岛",
+  "flag": "🇨🇰",
+  "iso3": "COK",
+  "capital": "Avarua",
+  "capital_lon": -159.775,
+  "capital_lat": -21.207
+ },
+ "Niue": {
+  "name": "Niue",
+  "zh": "纽埃",
+  "flag": "🇳🇺",
+  "iso3": "NIU",
+  "capital": "Alofi",
+  "capital_lon": -169.917,
+  "capital_lat": -19.054
+ },
+ "Hong Kong": {
+  "name": "Hong Kong",
+  "zh": "香港",
+  "flag": "🇭🇰",
+  "iso3": "HKG",
+  "entityTypeZh": "特别行政区",
+  "entityTypeEn": "Special administrative region",
+  "sovereignZh": "中国",
+  "sovereignEn": "China",
+  "parentName": "China"
+ },
+ "Macao": {
+  "name": "Macao",
+  "zh": "澳门",
+  "flag": "🇲🇴",
+  "iso3": "MAC",
+  "entityTypeZh": "特别行政区",
+  "entityTypeEn": "Special administrative region",
+  "sovereignZh": "中国",
+  "sovereignEn": "China",
+  "parentName": "China"
+ },
+ "Kashmir": {
+  "name": "Kashmir",
+  "zh": "克什米尔",
+  "flag": "◌",
+  "iso3": "-99"
+ },
+ "Gibraltar": {
+  "name": "Gibraltar",
+  "zh": "直布罗陀",
+  "flag": "🇬🇮",
+  "iso3": "GIB",
+  "capital": "Gibraltar",
+  "capital_lon": -5.353,
+  "capital_lat": 36.14
+ },
+ "Akrotiri and Dhekelia": {
+  "name": "Akrotiri and Dhekelia",
+  "zh": "阿克罗蒂里和泽凯利亚",
+  "flag": "🇬🇧",
+  "iso3": "-99"
+ },
+ "Bir Tawil": {
+  "name": "Bir Tawil",
+  "zh": "比尔塔维勒",
+  "flag": "◌",
+  "iso3": "-99"
+ },
+ "Saint Martin": {
+  "name": "Saint Martin",
+  "zh": "法属圣马丁",
+  "flag": "🇲🇫",
+  "iso3": "MAF",
+  "capital": "Marigot",
+  "capital_lon": -63.085,
+  "capital_lat": 18.068
+ },
+ "Sint Maarten": {
+  "name": "Sint Maarten",
+  "zh": "荷属圣马丁",
+  "flag": "🇸🇽",
+  "iso3": "SXM",
+  "capital": "Philipsburg",
+  "capital_lon": -63.046,
+  "capital_lat": 18.026
+ },
+ "Saint Barthélemy": {
+  "name": "Saint Barthélemy",
+  "zh": "圣巴泰勒米",
+  "flag": "🇧🇱",
+  "iso3": "BLM",
+  "capital": "Gustavia",
+  "capital_lon": -62.85,
+  "capital_lat": 17.896
+ },
+ "Curaçao": {
+  "name": "Curaçao",
+  "zh": "库拉索",
+  "flag": "🇨🇼",
+  "iso3": "CUW",
+  "capital": "Willemstad",
+  "capital_lon": -68.933,
+  "capital_lat": 12.107
+ },
+ "Aruba": {
+  "name": "Aruba",
+  "zh": "阿鲁巴",
+  "flag": "🇦🇼",
+  "iso3": "ABW",
+  "capital": "Oranjestad",
+  "capital_lon": -70.033,
+  "capital_lat": 12.519
+ },
+ "Turks and Caicos Islands": {
+  "name": "Turks and Caicos Islands",
+  "zh": "特克斯和凯科斯群岛",
+  "flag": "🇹🇨",
+  "iso3": "TCA",
+  "capital": "Cockburn Town",
+  "capital_lon": -71.142,
+  "capital_lat": 21.461
+ },
+ "Montserrat": {
+  "name": "Montserrat",
+  "zh": "蒙特塞拉特",
+  "flag": "🇲🇸",
+  "iso3": "MSR",
+  "capital": "Brades",
+  "capital_lon": -62.21,
+  "capital_lat": 16.792
+ },
+ "Anguilla": {
+  "name": "Anguilla",
+  "zh": "安圭拉",
+  "flag": "🇦🇮",
+  "iso3": "AIA",
+  "capital": "The Valley",
+  "capital_lon": -63.051,
+  "capital_lat": 18.217
+ },
+ "British Virgin Islands": {
+  "name": "British Virgin Islands",
+  "zh": "英属维尔京群岛",
+  "flag": "🇻🇬",
+  "iso3": "VGB",
+  "capital": "Road Town",
+  "capital_lon": -64.62,
+  "capital_lat": 18.427
+ },
+ "Cayman Islands": {
+  "name": "Cayman Islands",
+  "zh": "开曼群岛",
+  "flag": "🇰🇾",
+  "iso3": "CYM",
+  "capital": "George Town",
+  "capital_lon": -81.374,
+  "capital_lat": 19.287
+ },
+ "United States Virgin Islands": {
+  "name": "United States Virgin Islands",
+  "zh": "美属维尔京群岛",
+  "flag": "🇻🇮",
+  "iso3": "VIR",
+  "capital": "Charlotte Amalie",
+  "capital_lon": -64.931,
+  "capital_lat": 18.342
+ },
+ "Saint Pierre and Miquelon": {
+  "name": "Saint Pierre and Miquelon",
+  "zh": "圣皮埃尔和密克隆",
+  "flag": "🇵🇲",
+  "iso3": "SPM",
+  "capital": "Saint-Pierre",
+  "capital_lon": -56.178,
+  "capital_lat": 46.778
+ },
+ "Bermuda": {
+  "name": "Bermuda",
+  "zh": "百慕大",
+  "flag": "🇧🇲",
+  "iso3": "BMU",
+  "capital": "Hamilton",
+  "capital_lon": -64.783,
+  "capital_lat": 32.295
+ },
+ "Jersey": {
+  "name": "Jersey",
+  "zh": "泽西岛",
+  "flag": "🇯🇪",
+  "iso3": "JEY",
+  "capital": "Saint Helier",
+  "capital_lon": -2.106,
+  "capital_lat": 49.187
+ },
+ "Guernsey": {
+  "name": "Guernsey",
+  "zh": "根西岛",
+  "flag": "🇬🇬",
+  "iso3": "GGY",
+  "capital": "Saint Peter Port",
+  "capital_lon": -2.536,
+  "capital_lat": 49.456
+ },
+ "Isle of Man": {
+  "name": "Isle of Man",
+  "zh": "马恩岛",
+  "flag": "🇮🇲",
+  "iso3": "IMN",
+  "capital": "Douglas",
+  "capital_lon": -4.481,
+  "capital_lat": 54.152
+ },
+ "Åland Islands": {
+  "name": "Åland Islands",
+  "zh": "奥兰群岛",
+  "flag": "🇦🇽",
+  "iso3": "ALA",
+  "capital": "Mariehamn",
+  "capital_lon": 19.935,
+  "capital_lat": 60.097
+ },
+ "Faroe Islands": {
+  "name": "Faroe Islands",
+  "zh": "法罗群岛",
+  "flag": "🇫🇴",
+  "iso3": "FRO",
+  "capital": "Tórshavn",
+  "capital_lon": -6.772,
+  "capital_lat": 62.012
+ },
+ "Saint Helena": {
+  "name": "Saint Helena",
+  "zh": "圣赫勒拿、阿森松和特里斯坦-达库尼亚",
+  "flag": "🇸🇭",
+  "iso3": "SHN",
+  "capital": "Jamestown",
+  "capital_lon": -5.717,
+  "capital_lat": -15.925
+ },
+ "South Georgia and the Islands": {
+  "name": "South Georgia and the Islands",
+  "zh": "南乔治亚和南桑威奇群岛",
+  "flag": "🇬🇸",
+  "iso3": "SGS"
+ },
+ "British Indian Ocean Territory": {
+  "name": "British Indian Ocean Territory",
+  "zh": "查戈斯群岛（英属印度洋领地）",
+  "flag": "🇮🇴",
+  "iso3": "IOT"
+ },
+ "Indian Ocean Territories": {
+  "name": "Indian Ocean Territories",
+  "zh": "圣诞岛和科科斯群岛",
+  "flag": "🇦🇺",
+  "iso3": "-99"
+ },
+ "Heard Island and McDonald Islands": {
+  "name": "Heard Island and McDonald Islands",
+  "zh": "赫德岛和麦克唐纳群岛",
+  "flag": "🇭🇲",
+  "iso3": "HMD"
+ },
+ "Norfolk Island": {
+  "name": "Norfolk Island",
+  "zh": "诺福克岛",
+  "flag": "🇳🇫",
+  "iso3": "NFK",
+  "capital": "Kingston",
+  "capital_lon": 167.964,
+  "capital_lat": -29.056
+ },
+ "Coral Sea Islands": {
+  "name": "Coral Sea Islands",
+  "zh": "珊瑚海群岛领地",
+  "flag": "🇦🇺",
+  "iso3": "-99"
+ },
+ "Ashmore and Cartier Islands": {
+  "name": "Ashmore and Cartier Islands",
+  "zh": "阿什莫尔和卡捷群岛",
+  "flag": "🇦🇺",
+  "iso3": "-99"
+ },
+ "French Polynesia": {
+  "name": "French Polynesia",
+  "zh": "法属波利尼西亚",
+  "flag": "🇵🇫",
+  "iso3": "PYF",
+  "capital": "Papeete",
+  "capital_lon": -149.567,
+  "capital_lat": -17.535
+ },
+ "Wallis and Futuna": {
+  "name": "Wallis and Futuna",
+  "zh": "瓦利斯和富图纳",
+  "flag": "🇼🇫",
+  "iso3": "WLF",
+  "capital": "Mata-Utu",
+  "capital_lon": -176.174,
+  "capital_lat": -13.282
+ },
+ "Pitcairn Islands": {
+  "name": "Pitcairn Islands",
+  "zh": "皮特凯恩群岛",
+  "flag": "🇵🇳",
+  "iso3": "PCN",
+  "capital": "Adamstown",
+  "capital_lon": -130.1,
+  "capital_lat": -25.066
+ },
+ "American Samoa": {
+  "name": "American Samoa",
+  "zh": "美属萨摩亚",
+  "flag": "🇦🇸",
+  "iso3": "ASM",
+  "capital": "Pago Pago",
+  "capital_lon": -170.702,
+  "capital_lat": -14.278
+ },
+ "Guam": {
+  "name": "Guam",
+  "zh": "关岛",
+  "flag": "🇬🇺",
+  "iso3": "GUM",
+  "capital": "Hagåtña",
+  "capital_lon": 144.751,
+  "capital_lat": 13.474
+ },
+ "Northern Mariana Islands": {
+  "name": "Northern Mariana Islands",
+  "zh": "北马里亚纳群岛",
+  "flag": "🇲🇵",
+  "iso3": "MNP",
+  "capital": "Saipan",
+  "capital_lon": 145.754,
+  "capital_lat": 15.213
+ },
+ "United States Minor Outlying Islands": {
+  "name": "United States Minor Outlying Islands",
+  "zh": "美国本土外小岛屿",
+  "flag": "🇺🇲",
+  "iso3": "UMI"
+ },
+ "Clipperton Island": {
+  "name": "Clipperton Island",
+  "zh": "克利珀顿岛",
+  "flag": "🇫🇷",
+  "iso3": "-99"
+ }
+}

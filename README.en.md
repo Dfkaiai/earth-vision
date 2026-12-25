@@ -66,7 +66,8 @@ To repack the textures: `node scripts/pack-textures.cjs`.
 
 - The page does not upload search or view data; localStorage only remembers the language, theme, projection and layer toggles.
 - The imagery and clouds are not live weather. Daylight is based on the subsolar point calculated from the local machine's time, solar time is calculated from longitude including the equation of time, and sunrise and sunset are estimated with the sun's upper limb at −0.833°, without accounting for terrain.
-- The map covers 177 countries and regions. Small states such as Singapore, Maldives and Malta, and many small islands, are not included.
+- The map covers 245 countries and regions, including small states such as Singapore, Maldives and Malta. Many smaller islands have no outline.
+- Borders follow China's published map conventions, using Natural Earth's China point-of-view data (public domain), built by `scripts/build-borders.cjs`. This is not an official standard map and carries no map approval number; publishing maps in mainland China still requires review under its Map Management Regulations. The South China Sea line has the 9 dashes in that dataset.
 - Approximate boundaries, small islands, coastlines and capital matching vary in precision. Do not use them for navigation, surveying or determining official boundaries.
 - Display rule: Taiwan is shown as "台湾省 / Taiwan Province", with Taipei as the provincial administrative center, and is highlighted together with China. The rule is in `assets/map-policy.js`. This describes how the application behaves; it is not a determination about the upstream data or legal status.
 

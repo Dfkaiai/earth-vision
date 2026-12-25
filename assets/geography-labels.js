@@ -22,12 +22,17 @@ window.GEOGRAPHY_LABELS = {
     ["德雷克海峡", "Drake Passage", -65, -58.5], ["托雷斯海峡", "Torres Strait", 142.2, -9.9], ["奥特朗托海峡", "Strait of Otranto", 19, 40.1], ["墨西拿海峡", "Strait of Messina", 15.6, 38.2]
   ],
   islands: [
-    ["格陵兰岛", null, -42, 72], ["斯瓦尔巴群岛", "Svalbard", 17, 78.6], ["法罗群岛", "Faroe Islands", -6.9, 62], ["亚速尔群岛", "Azores", -28, 38.5],
+    ["格陵兰岛", null, -42, 72], ["斯瓦尔巴群岛", "Svalbard", 17, 78.6], ["亚速尔群岛", "Azores", -28, 38.5],
     ["加那利群岛", "Canary Islands", -15.7, 28.3], ["马达加斯加岛", null, 46.7, -21], ["斯里兰卡岛", null, 81, 7], ["安达曼和尼科巴群岛", "Andaman & Nicobar Islands", 92.9, 11.5],
-    ["海南岛", "Hainan", 109.7, 19.2], ["台湾岛", "Taiwan Island", 121, 23.8], ["库页岛", "Sakhalin", 143, 51], ["千岛群岛", "Kuril Islands", 152, 47], ["琉球群岛", "Ryukyu Islands", 128, 26.7],
+    ["海南岛", "Hainan", 109.7, 19.2], ["台湾岛", "Taiwan Island", 121, 23.8], ["萨哈林岛（库页岛）", "Sakhalin", 143, 51], ["千岛群岛", "Kuril Islands", 152, 47], ["琉球群岛", "Ryukyu Islands", 128, 26.7],
     ["菲律宾群岛", "Philippine Islands", 122.5, 12], ["加里曼丹岛", "Borneo", 114, 1], ["苏门答腊岛", "Sumatra", 102, -0.5], ["爪哇岛", "Java", 110, -7.4], ["苏拉威西岛", "Sulawesi", 120.5, -2],
     ["新几内亚岛", "New Guinea", 140.5, -5], ["斐济群岛", "Fiji Islands", 178, -17.5], ["夏威夷群岛", "Hawaiian Islands", -157, 20.8], ["新西兰北岛", "North Island", 175.8, -38.7], ["新西兰南岛", "South Island", 170.5, -44],
     ["古巴岛", null, -78.5, 21.7], ["伊斯帕尼奥拉岛", "Hispaniola", -71, 19]
+  ],
+  /* Islets too small for an outline, drawn as a dot with a name. */
+  islets: [
+    ["钓鱼岛", "Diaoyu Dao", 123.47, 25.74], ["赤尾屿", "Chiwei Yu", 124.56, 25.92], ["东沙群岛", "Dongsha Qundao", 116.8, 20.7], ["西沙群岛", "Xisha Qundao", 112.0, 16.5],
+    ["中沙群岛", "Zhongsha Qundao", 114.5, 15.8], ["黄岩岛", "Huangyan Dao", 117.76, 15.15], ["南沙群岛", "Nansha Qundao", 114.3, 10.2], ["曾母暗沙", "Zengmu Ansha", 112.28, 3.97]
   ],
   landforms: [
     ["撒哈拉沙漠", "Sahara", 12, 24], ["青藏高原", "Tibetan Plateau", 88, 34], ["喜马拉雅山脉", "Himalayas", 84.5, 28.6], ["戈壁沙漠", "Gobi Desert", 105, 43], ["阿尔卑斯山脉", "Alps", 10, 46.6],
