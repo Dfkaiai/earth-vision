@@ -146,7 +146,7 @@ vec3 background(vec2 pixel,vec2 p){
  float star=step(.9975,h)*smoothstep(.3,.02,length(loc))*(.4+.6*fract(h*91.7));
  space+=vec3(.78,.86,1.)*star*.75;
  vec3 bg=mix(sky,space,night);
- if(styleMode>1.5&&styleMode<2.5){bg=mix(vec3(.93,.89,.82),vec3(.80,.73,.62),clamp(length(q)*1.3,0.,1.));float grain=fract(sin(dot(floor(pixel),vec2(12.99,78.23)))*43758.5);bg*=.97+.05*grain;}
+ if(styleMode>1.5&&styleMode<2.5){bg=mix(vec3(.955,.962,.970),vec3(.835,.857,.882),clamp(length(q)*1.35,0.,1.));}
  return bg;
 }
 vec3 surfaceColor(vec3 w,vec2 st,float viewEdge,float pxDeg){
@@ -181,13 +181,17 @@ vec3 surfaceColor(vec3 w,vec2 st,float viewEdge,float pxDeg){
  if(styleMode>1.5){
   float hs=clamp((relC-.50)/.40,0.,1.);
   {
-   // sand table: Natural Earth colours, strongly exaggerated relief, warm light
-   vec3 b=texture2D(atlasMap,st).rgb;b=mix(vec3(dot(b,vec3(.3,.59,.11))),b,1.25);
-   vec3 landR=b*(.30+1.10*pow(hs,1.15))*vec3(1.05,1.,.93);
+   // relief model: plaster-like palette — stone, sage, snow; cool shadows, soft warm light
+   vec3 b=texture2D(atlasMap,st).rgb;float bl=dot(b,vec3(.3,.59,.11));
+   float veg=clamp((b.g-max(b.r,b.b)*.96)*9.,0.,1.);
+   vec3 baseL=mix(vec3(.86,.85,.82),vec3(.69,.75,.70),veg);
+   baseL=mix(baseL,vec3(.97,.98,.99),smoothstep(.74,.9,bl));
+   float sh=pow(hs,1.1);
+   vec3 landR=mix(baseL*vec3(.40,.45,.54),baseL*vec3(1.05,1.04,1.01),sh);
    float sd2=clamp((relC-.12)/.40,0.,1.);
-   vec3 seaR=mix(vec3(.07,.20,.34),vec3(.40,.66,.76),smoothstep(.15,.85,sd2))*(.82+.30*sd2);
+   vec3 seaR=mix(vec3(.20,.32,.45),vec3(.64,.76,.83),smoothstep(.10,.90,sd2))*(.90+.16*sd2);
    color=mix(seaR,landR,land);
-   color*=mix(.74,1.,day);color=mix(color,color*vec3(.78,.84,1.08),(1.-day)*.45);
+   color*=mix(.70,1.,day);color=mix(color,color*vec3(.80,.86,1.06),(1.-day)*.5);
    color+=cities*vec3(1.,.8,.5)*pow(1.-day,1.3)*1.2*land;
   }
  }
@@ -199,7 +203,7 @@ vec3 surfaceColor(vec3 w,vec2 st,float viewEdge,float pxDeg){
  color=mix(color,mix(mix(vec3(.92,.96,1.),vec3(.30,.29,.27),land),vec3(.82,.88,1.),night),border*mix(.42,.30,night));
  vec4 sel=texture2D(highlightMap,st);
  vec3 accent=mix(vec3(1.,.78,.08),vec3(1.,.76,.25),night);
- color=mix(color,mix(vec3(1.,.90,.45),accent,night),sel.r*mix(.30,.16,night));
+ color=mix(color,mix(vec3(1.,.90,.45),accent,night),sel.r*mix(styleMode>1.5?.10:.30,.16,night));
  color=mix(color,mix(vec3(.23,.36,.99),vec3(1.,.93,.55),night),sel.b*mix(.6,.55,night));
  color=mix(color,accent,sel.g*.97);
  float latitude=asin(clamp(w.y,-1.,1.))*180./PI;
@@ -274,7 +278,7 @@ void main(){
  float edge=pow(1.-n.z,2.6);
  color=mix(color,mix(vec3(.72,.86,1.),vec3(.30,.60,1.),night),edge*mix(.55,.70*clamp(sd+.55,0.,1.),night)*(styleMode>1.5?0.:1.));
  float limb=smoothstep(.994,1.,d);
- color=mix(color,styleMode>1.5?vec3(.35,.28,.2):mix(vec3(.80,.90,1.),vec3(.40,.68,1.),night),limb);
+ color=mix(color,styleMode>1.5?vec3(.30,.34,.40):mix(vec3(.80,.90,1.),vec3(.40,.68,1.),night),limb);
  gl_FragColor=vec4(color,1.);
 }`;
 function shader(type,source){const sh=gl.createShader(type);gl.shaderSource(sh,source);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));return sh;}
@@ -427,7 +431,8 @@ function updateReadout(){
 /* ── labels ── */
 const FONT='"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei",sans-serif';
 const LATIN='-apple-system,"SF Pro Text","Helvetica Neue",Arial,sans-serif';
-function palette(){ const n=styleOf()==='space';return n?{
+function palette(){ if(styleOf()==='relief')return {country:'#1b2430',countryActive:'#1f5f86',en:'rgba(27,36,48,.62)',halo:'rgba(248,250,252,.9)',capital:'#1b2430',dot:'#1f5f86',dotRing:'#ffffff',ocean:'#eef4f8',water:'#e4edf3',land:'#4f4a40',ref:'rgba(240,246,250,.9)',measure:'#1f5f86',oceanHalo:'rgba(25,40,55,.62)',inland:'#2c5c86'};
+ const n=styleOf()==='space';return n?{
  country:'#eef3ff',countryActive:'#ffc96e',en:'rgba(190,210,240,.78)',halo:'rgba(2,6,14,.78)',capital:'#ffe4b0',dot:'#ffb547',dotRing:'rgba(4,8,18,.92)',ocean:'#9fc4ff',water:'#8fb6e8',land:'#e8cc98',ref:'rgba(255,210,150,.75)',measure:'#ffb547',oceanHalo:'rgba(2,6,14,.7)',inland:'#9cc0f0'
 }:{
  country:'#0b1630',countryActive:'#2b46e6',en:'rgba(11,22,48,.62)',halo:'rgba(255,255,255,.88)',capital:'#0b1630',dot:'#3b5bfd',dotRing:'#ffffff',ocean:'#1f4f86',water:'#2a5d8f',land:'#6d4f22',ref:'rgba(30,70,130,.9)',measure:'#3b5bfd',oceanHalo:'rgba(255,255,255,.85)',inland:'#2c5cc5'};}
