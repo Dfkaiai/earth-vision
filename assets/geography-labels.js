@@ -32,7 +32,7 @@ window.GEOGRAPHY_LABELS = {
   /* Islets too small for an outline, drawn as a dot with a name. */
   islets: [
     ["钓鱼岛", "Diaoyu Dao", 123.47, 25.74], ["赤尾屿", "Chiwei Yu", 124.56, 25.92], ["东沙群岛", "Dongsha Qundao", 116.8, 20.7], ["西沙群岛", "Xisha Qundao", 112.0, 16.5],
-    ["中沙群岛", "Zhongsha Qundao", 114.5, 15.8], ["黄岩岛", "Huangyan Dao", 117.76, 15.15], ["南沙群岛", "Nansha Qundao", 114.3, 10.2], ["曾母暗沙", "Zengmu Ansha", 112.28, 3.97]
+    ["中沙群岛", "Zhongsha Qundao", 114.5, 15.8], ["黄岩岛", "Huangyan Dao", 117.76, 15.15], ["南沙群岛", "Nansha Qundao", 114.3, 10.2], ["曾母暗沙", "Zengmu Ansha", 112.28, 3.97], ["南千岛群岛（俄占）", "Southern Kuril Islands (Russian-held)", 147.0, 44.4]
   ],
   landforms: [
     ["撒哈拉沙漠", "Sahara", 12, 24], ["青藏高原", "Tibetan Plateau", 88, 34], ["喜马拉雅山脉", "Himalayas", 84.5, 28.6], ["戈壁沙漠", "Gobi Desert", 105, 43], ["阿尔卑斯山脉", "Alps", 10, 46.6],

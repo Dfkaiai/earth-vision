@@ -49,6 +49,9 @@ const fc = features => JSON.stringify({ type: 'FeatureCollection', features });
   });
   const lines = async (n, keep) => { const r = await mapshaper.applyCommands('-i l.json -simplify dp interval=1500 keep-shapes -o out.json precision=0.001 format=geojson', { 'l.json': fc(read(n).filter(keep).map(f => feature('', f.geometry))) }); const g = JSON.parse(r['out.json']); return (g.features || g.geometries.map(geometry => ({ geometry }))).flatMap(f => f.geometry.type === 'LineString' ? [f.geometry.coordinates] : f.geometry.coordinates); };
   const extra = { dashes: await lines('ne_10m_admin_0_boundary_lines_maritime_indicator_chn', () => true), ceasefire: await lines('ne_10m_admin_0_boundary_lines_land', f => /^Line of control/.test(f.properties.FEATURECLA) && /India|Pakistan/.test(f.properties.ADM0_LEFT + f.properties.ADM0_RIGHT)) };
+  /* The public-domain file stops at the Bashi Channel. The segment east of Taiwan is the centre line of the one in
+     @surbowl/world-geo-json-zh 2.1.5 (Unlicense), whose README names a map approved as GS京(2022)1061号 as its reference. */
+  extra.dashes.push([[122.509, 23.463], [122.789, 24.576]]);
   fs.writeFileSync(out, 'window.WORLD_GEOJSON = ' + JSON.stringify({ type: 'FeatureCollection', features }) + ';\nwindow.MAP_LINES = ' + JSON.stringify(extra) + ';\n');
   console.log(features.length + ' places, ' + fs.statSync(out).size + ' bytes, dropped: ' + [...old.keys()].filter(n => !features.some(f => f.properties.name === n)).join(', ') + ', dashes ' + extra.dashes.length + ', ceasefire ' + extra.ceasefire.length);
 })().catch(e => { console.error(e); process.exit(1); });

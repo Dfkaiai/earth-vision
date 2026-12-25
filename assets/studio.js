@@ -521,7 +521,9 @@ function drawLabels(){
  // 4. other capitals
  if(Z>1.6)for(const d of dots)if(!d.active)capLabel(d);
  // 5. geography at close range
- if(state.layers.borders&&LINES.ceasefire&&Z>3.4)text('印巴停火线',isEn()?'Ceasefire line':'',75.6,34.75,{size:10.5,weight:500,color:P.inland});
+ // Kashmir needs these notes on maps larger than 1:25,000,000
+ if(state.layers.borders&&LINES.ceasefire&&Z>3.4)for(const at of [[75.6,34.75],[74.2,32.1],[78.2,35.9]])if(text('印巴停火线',isEn()?'Ceasefire line':'',...at,{size:10.5,weight:500,color:P.inland}))break;
+ if(state.layers.borders&&LINES.ceasefire&&Z>3.4)for(const [zh,en,lon,lat] of [['（巴基斯坦实际控制区）','(Pakistan-controlled)',74.3,36],['（印度实际控制区）','(India-controlled)',76.6,33.3]])text(zh,isEn()?en:'',lon,lat,{size:10.5,weight:500,color:P.inland});
  if(state.layers.geography&&Z>1.55)for(const [kind,items] of Object.entries(window.GEOGRAPHY_LABELS||{})){if(kind==='continents')continue;if(kind==='islets'){for(const [zh,en,lon,lat] of items){const p=project(lon,lat);if(p.z<.18||!inside(p.x,p.y)||blocked.some(b=>p.x>b.left&&p.x<b.right&&p.y>b.top&&p.y<b.bottom))continue;ctx.beginPath();ctx.arc(p.x,p.y,1.8,0,Math.PI*2);ctx.fillStyle=P.country;ctx.fill();for(const dy of [15,-13])if(text(zh,isEn()?en:'',lon,lat,{size:10.5,weight:500,color:P.inland,dy,halo:P.oceanHalo}))break;}continue;}const landish=kind==='landforms'||kind==='peninsulas',sea=kind==='waters'||kind==='straits'||kind==='bays';for(const [zh,en,lon,lat] of items)text(zh,isEn()?en:'',lon,lat,{size:11,weight:500,color:landish?P.land:sea?P.water:P.inland,spacing:landish?2:1,halo:sea?P.oceanHalo:P.halo});}
  if(state.layers.geography&&Z<=1.55&&state.layers.countries===false)for(const [zh,en,lon,lat] of (window.GEOGRAPHY_LABELS?.continents||[]))text(zh,isEn()?en:'',lon,lat,{size:14,weight:600,spacing:4});
  // 6. reference lines
