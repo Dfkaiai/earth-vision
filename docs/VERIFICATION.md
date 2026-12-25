@@ -1,6 +1,6 @@
 # 本地验证记录
 
-核对日期：2026-12-25；范围为 0.2.0 界面改版。云端 CI 状态以 [GitHub Actions](https://github.com/fukaichgong/earth-vision/actions) 的实际运行记录为准。
+核对日期：2026-12-25；范围为 0.3.0（太空实景、立体沙盘·极光翡翠配色）。云端 CI 状态以 [GitHub Actions](https://github.com/fukaichgong/earth-vision/actions) 的实际运行记录为准。
 
 ## 环境
 
@@ -11,9 +11,9 @@
 ## 已通过
 
 - `node scripts/check.cjs`：资源、脚本语法、数据完整性、内嵌纹理、边界扫描。
-- `node scripts/browser-check.cjs`（33 项）：
+- `node scripts/browser-check.cjs`（38 项）：
   - 直接以 file:// 打开 index.html，网络全部拦截，没有任何远程请求。
-  - 观测站、夜航与三维、平面四种组合均正常渲染。
+  - 太空实景、立体沙盘与三维、平面四种组合均正常渲染；每种组合和手机上工具栏都可点到。
   - 依次悬停日本、中国大陆、台湾省、回到大陆：资料和描边正确；中国大陆与台湾省联动描边；台湾省显示"台湾省 / Taiwan Province"、中国国旗、省级行政中心台北，不出现"首都 / Capital"；回到大陆后台湾省专属字段被清除。
   - 搜索日本、Tokyo、台北、Taipei、台湾、台湾省、中国台湾、也门、Yemen 均正确；`/` 打开搜索、回车定位、`Esc` 关闭。
   - 方向键平移、`+` 缩放；拖动后立即反向能接管；滚轮连续缩放；跨日期变更线（斐济两侧）；两极可达。

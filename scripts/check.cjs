@@ -12,11 +12,11 @@ const refs=[...source.matchAll(/(?:src|href)=["']([^"']+)["']/g)].map(m=>m[1]).f
 for(const ref of refs){assert(!/^https?:|^\/\//i.test(ref),'Remote runtime reference: '+ref);assert(fs.existsSync(path.resolve(root,path.dirname(entry),ref.split('?')[0])),'Missing asset: '+ref);}
 if(fs.existsSync(path.join(root,'assets/world-countries.js'))){
  const context={window:{},console};vm.createContext(context);
- for(const name of ['world-countries.js','country-meta.js','map-policy.js','geography-labels.js','earth-textures.js'])vm.runInContext(fs.readFileSync(path.join(root,'assets',name),'utf8'),context,{filename:name,timeout:10000});
+ for(const name of ['world-countries.js','country-meta.js','map-policy.js','geography-labels.js','earth-textures.js','atlas-texture.js','relief-texture.js'])vm.runInContext(fs.readFileSync(path.join(root,'assets',name),'utf8'),context,{filename:name,timeout:10000});
  assert(context.window.WORLD_GEOJSON.features.length>150,'Country data missing');
  assert(context.window.WORLD_GEOJSON.features.some(f=>f.properties.name==='China'),'China data missing');
  assert(context.window.WORLD_GEOJSON.features.every(f=>f.geometry&&f.geometry.coordinates),'Invalid geometry');
- for(const key of ['day','night','clouds'])assert(context.window.EARTH_TEXTURES[key].startsWith('data:image/'),'Texture missing: '+key);
+ for(const key of ['day','night','clouds','atlas','relief'])assert(context.window.EARTH_TEXTURES[key].startsWith('data:image/'),'Texture missing: '+key);
  for(const f of files.filter(p=>/\.(?:js|cjs)$/.test(p)))new vm.Script(fs.readFileSync(f,'utf8'),{filename:f});
 }
 console.log(JSON.stringify({result:'PASS',files:files.length,checks:['release-boundary','private-config-patterns','required-documents','local-assets','offline-data-and-js-when-applicable']}));

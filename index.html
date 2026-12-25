@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>地球视野 · Earth Vision</title>
-<script>(()=>{const q=new URLSearchParams(location.search);let s={};try{s=JSON.parse(localStorage.getItem('earthvision-studio')||'{}');}catch{}let legacy=null;try{legacy=localStorage.getItem('earthvision-theme');}catch{}const t=q.get('theme')||s.theme||legacy;const v=q.get('view')||s.view;const d=document.documentElement;d.dataset.theme=t==='night-flight'?'night-flight':'atlas';d.dataset.view=v==='flat'?'flat':'globe';})();</script>
+<script>(()=>{const q=new URLSearchParams(location.search);let s={};try{s=JSON.parse(localStorage.getItem('earthvision-studio')||'{}');}catch{}let legacy=null;try{legacy=localStorage.getItem('earthvision-theme');}catch{}const t=q.get('theme')||s.theme||legacy;const v=q.get('view')||s.view;const d=document.documentElement;d.dataset.theme=t==='atlas'?'atlas':'night-flight';d.dataset.view=v==='flat'?'flat':'globe';})();</script>
 <link rel="stylesheet" href="assets/studio.css">
 <link rel="icon" href="assets/icons/world.svg">
 </head>
@@ -141,7 +141,7 @@
 <div id="mapA11yStatus" class="sr-only" aria-live="polite"></div>
 </main>
 
-<script src="assets/world-countries.js"></script><script src="assets/country-meta.js"></script><script src="assets/map-policy.js"></script><script src="assets/geography-labels.js"></script><script src="assets/earth-textures.js"></script>
+<script src="assets/world-countries.js"></script><script src="assets/country-meta.js"></script><script src="assets/map-policy.js"></script><script src="assets/geography-labels.js"></script><script src="assets/earth-textures.js"></script><script src="assets/atlas-texture.js"></script><script src="assets/relief-texture.js"></script>
 <script src="assets/studio.js"></script><script src="assets/search.js"></script>
 </body>
 </html>
