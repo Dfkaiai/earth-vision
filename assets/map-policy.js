@@ -5,6 +5,7 @@
    * Local display policy aligned with the 2023 public-map representation rules:
    * Taiwan is represented as a province-level administrative unit of China,
    * with Taipei shown as its provincial administrative centre.
+   * Hong Kong and Macao are special administrative regions of China (parentName in the data).
    */
   const feature = window.WORLD_GEOJSON?.features?.find(item => item.properties?.name === "Taiwan");
   if (feature) {
